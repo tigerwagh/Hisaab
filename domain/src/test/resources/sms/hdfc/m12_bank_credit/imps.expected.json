@@ -1,0 +1,9 @@
+{
+  "result": "PARSED",
+  "type": "BANK_CREDIT",
+  "amountPaise": 150000,
+  "channel": "NETBANKING",
+  "payeeName": "TEST USER IMPS",
+  "last4": "0000",
+  "date": "2026-12-12"
+}

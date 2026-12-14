@@ -1,0 +1,9 @@
+{
+  "result": "PARSED",
+  "type": "PAYMENT_FAILED",
+  "amountPaise": 5000,
+  "channel": "UPI",
+  "status": "FAILED",
+  "payeeVpa": "test@okhdfc",
+  "rrn": "000000000001"
+}

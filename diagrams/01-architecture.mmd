@@ -1,0 +1,94 @@
+---
+title: Hisaab - system architecture (Phase 1)
+---
+%% Source: docs/ARCHITECTURE.md sections 5, 11, 12 and docs/CODING-STANDARDS.md section 2
+flowchart TB
+    BANK["HDFC Bank SMS"]
+
+    subgraph OS["Android OS, incoming"]
+        BCAST["SMS_RECEIVED<br/>broadcast"]
+        INBOX[("SMS inbox")]
+        WM["WorkManager"]
+    end
+
+    NM["Android NotificationManager<br/>what I see and reply to"]
+
+    subgraph APP["app module: Android entry points and UI"]
+        subgraph INGEST["ingest"]
+            SR["SmsReceiver<br/>live SMS"]
+            HI["ImportHistory<br/>first run, 3 months"]
+            REC["ReconcileInbox<br/>recovers missed SMS"]
+        end
+        subgraph WORK["work"]
+            RW["ReminderWorker<br/>every 30 min to daily"]
+            DW["DailyWorker, 20:00<br/>pace, reconcile,<br/>delete old raw SMS"]
+        end
+        subgraph NOTIFY["notify"]
+            NRR["NoteReplyReceiver"]
+            PN["PromptNotifier"]
+            AN["AlertNotifier"]
+        end
+        UI["Compose UI<br/>Screen + ViewModel"]
+    end
+
+    subgraph DOMAIN["domain module: pure Kotlin, no Android imports"]
+        INGESTUC["IngestSmsUseCase"]
+        PARSER["NoiseFilter +<br/>HdfcSmsParser"]
+        USERUC["User use cases<br/>SaveNote, LinkOffset,<br/>SaveLimits, AddManualTxn,<br/>ReprocessSms"]
+        HANDLERS["TxnChangedHandlers, in order<br/>10 LimitAlertHandler<br/>20 PaceAlertHandler<br/>30 PromptNotifier"]
+        POLICY["Pure policies<br/>LimitDeriver, LimitEvaluator,<br/>PaceForecaster, PacePolicy,<br/>OffsetMatcher, ReminderPolicy,<br/>BankSimDetector"]
+        REPOIF["Repository interfaces"]
+    end
+
+    subgraph DATA["data module: storage on the phone only"]
+        REPOIMPL["Room and DataStore<br/>repositories + mappers"]
+        DB[("Room DB<br/>raw_sms, txn,<br/>limit_setting, alert_log")]
+        DS[("DataStore<br/>settings")]
+    end
+
+    BANK --> BCAST
+    BCAST --> SR
+    INBOX --> HI
+    INBOX --> REC
+    WM --> RW
+    WM --> DW
+    RW --> REC
+    DW --> REC
+    RW --> PN
+
+    SR --> INGESTUC
+    HI --> INGESTUC
+    REC --> INGESTUC
+    NRR --> USERUC
+    UI --> USERUC
+
+    INGESTUC --> PARSER
+    INGESTUC --> HANDLERS
+    INGESTUC --> REPOIF
+    USERUC --> HANDLERS
+    USERUC --> POLICY
+    USERUC --> REPOIF
+    HANDLERS --> POLICY
+    HANDLERS --> REPOIF
+
+    HANDLERS -. "prompt" .-> PN
+    HANDLERS -. "limit or pace alert" .-> AN
+    PN --> NM
+    AN --> NM
+    NM -. "inline reply" .-> NRR
+    NM -. "Money back tap" .-> UI
+
+    REPOIF -. "implemented by" .-> REPOIMPL
+    REPOIMPL --> DB
+    REPOIMPL --> DS
+
+    classDef ext fill:#E5E7EB,stroke:#6B7280,color:#111111
+    classDef app fill:#E0E7FF,stroke:#4F46E5,color:#111111
+    classDef dom fill:#DCFCE7,stroke:#15803D,color:#111111
+    classDef dat fill:#FEF3C7,stroke:#B45309,color:#111111
+    classDef group fill:none,stroke:#9CA3AF
+    class OS,APP,DOMAIN,DATA,INGEST,WORK,NOTIFY group
+    class BANK,BCAST,INBOX,WM,NM ext
+    class SR,HI,REC,RW,DW,NRR,PN,AN,UI app
+    class INGESTUC,PARSER,USERUC,HANDLERS,POLICY,REPOIF dom
+    class REPOIMPL,DB,DS dat

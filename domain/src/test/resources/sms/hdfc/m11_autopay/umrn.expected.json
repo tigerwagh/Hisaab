@@ -1,0 +1,8 @@
+{
+  "result": "PARSED",
+  "type": "AUTOPAY",
+  "amountPaise": 500000,
+  "channel": "AUTOPAY",
+  "payeeName": "TEST MUTUAL FUND",
+  "last4": "0000"
+}

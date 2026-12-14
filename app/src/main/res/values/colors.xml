@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only colours needed before Compose starts. Everything else is in ui/theme/Color.kt. -->
+<resources>
+    <color name="launcher_background">#4F46E5</color>
+    <color name="window_background">#FAFAF7</color>
+    <color name="notification_accent">#4F46E5</color>
+</resources>

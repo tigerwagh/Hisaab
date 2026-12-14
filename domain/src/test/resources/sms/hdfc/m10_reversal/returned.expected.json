@@ -1,0 +1,10 @@
+{
+  "result": "PARSED",
+  "type": "REVERSAL",
+  "amountPaise": 100000,
+  "channel": "UPI",
+  "last4": "0000",
+  "rrn": "000000000001",
+  "date": "2026-12-12",
+  "creditType": "REVERSAL"
+}

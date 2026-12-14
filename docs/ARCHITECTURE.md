@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft v0.2: your answers are applied |
+| **Status** | v0.3: matches the Phase 1 code |
 | **Implements** | [SPEC.md](SPEC.md) |
 | **Package** | `com.girish.hisaab` |
 | **Code rules** | [CODING-STANDARDS.md](CODING-STANDARDS.md) |
@@ -77,8 +77,9 @@ stateDiagram-v2
 ### ADR-005: Alerts, pace and reminders as pure policies
 
 - **5a. Limit alerts:** a level fires when *the period total ≥ threshold* **and** there's no `alert_log` row yet for `(kind, period, period_start, threshold)`. One rule covers new txns, edits, refunds, late SMS and changed limits (§10.5). History import writes **silent** rows so old crossings never alert.
-- **5b. Reminders:** `ReminderPolicy.nextFireAt(now, oldestUnansweredAt, interval, nightPause)` is a pure function. `ReminderWorker` uses **one unique WorkManager job** that reschedules itself (`REPLACE`), so there is never more than one reminder chain.
+- **5b. Reminders:** `ReminderPolicy.nextFireAt(now, oldestUnansweredAt, lastReminderAt, interval, nightPause)` is a pure function. `ReminderWorker` uses **one unique WorkManager job** that reschedules itself (`REPLACE`), so there is never more than one reminder chain.
 - **5c. Pace:** `PaceForecaster.forecast(dailyTotals, monthToDate, limit, today)` is pure. The rule against sending too many lives in `PacePolicy.shouldNotify(...)`, using `alert_log` rows of kind `PACE`.
+- **5d. Policies decide, handlers act:** `LimitEvaluator`, `PaceForecaster` and `PacePolicy` never touch the database, the clock or notifications. `LimitAlertHandler` and `PaceAlertHandler` (in `domain/handler/`) read the totals, call the policy, write `alert_log` and post through the `AlertNotifier` interface, which `app` implements as `AndroidAlertNotifier`. Both can be tested with fakes, without Android.
 
 ### ADR-006: Works on every phone brand `[A4]`
 
@@ -121,26 +122,26 @@ Background capture can only be broken by a brand's battery manager. Five layers 
 
 | Concern | Choice | Notes |
 |---|---|---|
-| Language | **Kotlin 2.x** (K2 compiler), JDK 17 | |
+| Language | **Kotlin 2.x** (K2 compiler), Java 11 bytecode | Gradle itself runs on JDK 25, the one bundled with Android Studio |
 | UI | **Jetpack Compose + Material 3** | Custom theme (SPEC §8.2); dynamic colour off |
 | Font | **Inter** (bundled in `res/font`) | Tabular figures for amounts |
 | Navigation | Navigation Compose (type-safe routes) | |
 | Dependency injection | **Hilt** (+ `hilt-work`) | `@IntoSet` for handlers (§12) |
 | Async | **Coroutines + Flow** | `goAsync()` in receivers |
-| Database | **Room** (KSP) | Schema exported to `data/schemas/` and committed; FTS4 for note search |
+| Database | **Room** (KSP) | Schema exported to `data/schemas/` and committed; search uses `LIKE`, which is instant at < 300 txns a month |
 | Settings | **DataStore** (Preferences) | Reminder interval, night pause, quick notes, bank SIM, allowlist |
 | Background work | **WorkManager** | Reminder, daily, retention, re-process |
-| Notifications | NotificationCompat + **RemoteInput** | 6 channels (SPEC §8.5) |
+| Notifications | NotificationCompat + **RemoteInput** | 5 channels (SPEC §8.5) |
 | App lock | androidx.biometric | |
 | Serialisation | kotlinx.serialization | CSV/JSON export, test samples |
 | Logging | Timber (debug only) | Release builds: no logs at all |
 | Code checks | **ktlint** (formatting) + **detekt** (static analysis) + **Konsist** (architecture tests) + **Kover** (coverage) + Android Lint | Rules in CODING-STANDARDS §9 |
 | Testing | JUnit 4 + **Truth** + **Turbine** + Robolectric + Room in-memory DB + Compose UI test | Hand-written fakes; MockK only as a last resort |
 | Build | Gradle Kotlin DSL + **version catalog** + a convention plugin in `build-logic/` | All modules share one setup |
-| CI | GitHub Actions: `./gradlew check` on every push | Private repo |
+| CI | GitHub Actions: `./gradlew check` on every push | |
 | **Not used** | Firebase, analytics, crash reporting, ads, Vico/charts, Glance widget, any network library | Phase 1 needs none of these |
 
-**SDK levels:** `minSdk 26` (Android 8.0) · `targetSdk` = latest stable · `compileSdk` = latest stable.
+**SDK levels:** `minSdk 26` (Android 8.0) · `targetSdk` = latest stable · `compileSdk` = latest stable, including its minor version (Compose needs it).
 
 ### Permissions
 
@@ -151,6 +152,7 @@ Background capture can only be broken by a brand's battery manager. Five layers 
 | `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | Reliable background capture on every brand | Setup, step 4 |
 | `READ_PHONE_STATE` (optional) | SIM names + missing-SIM check | Setup, step 6 (can skip) |
 | `USE_BIOMETRIC` | App lock | When turned on |
+| `RECEIVE_BOOT_COMPLETED` | `BootReceiver`: recover SMS that arrived before the phone was first unlocked | Granted at install |
 | ~~`INTERNET`~~ | **Never.** Blocked by a build check | — |
 
 ---
@@ -194,12 +196,12 @@ flowchart TB
         NM["NotificationManager"]
     end
 
-    subgraph APP["Expense app"]
+    subgraph APP["Hisaab app"]
         direction TB
         subgraph ING["app / ingest"]
             SR["SmsReceiver"]
-            HI["HistoryImporter<br/>first run, 3 months"]
-            REC["Reconciler"]
+            HI["ImportHistory<br/>first run, 3 months"]
+            REC["ReconcileInbox"]
             MAN["Manual entry"]
             SIM["BankSimDetector"]
         end
@@ -209,9 +211,9 @@ flowchart TB
             PARSE["HDFC parser<br/>+ noise filter"]
             OL["OffsetLinker"]
             HND["TxnChangedHandlers<br/>extension point"]
-            LE["LimitEvaluator"]
+            LE["LimitAlertHandler<br/>uses LimitEvaluator"]
             LD["LimitDeriver"]
-            PF["PaceForecaster"]
+            PF["PaceAlertHandler<br/>uses PaceForecaster"]
             RP["ReminderPolicy"]
         end
 
@@ -289,8 +291,8 @@ sequenceDiagram
     participant UC as IngestSms
     participant P as HdfcParser
     participant DB as Room DB
-    participant LE as LimitEvaluator
-    participant PF as PaceForecaster
+    participant LE as LimitAlertHandler
+    participant PF as PaceAlertHandler
     participant N as Notifiers
     participant RR as NoteReplyReceiver
 
@@ -347,7 +349,7 @@ sequenceDiagram
     participant UC as IngestSms
     participant OL as OffsetLinker
     participant DB as Room DB
-    participant LE as LimitEvaluator
+    participant LE as LimitAlertHandler
     participant N as Notifiers
     participant LS as Link sheet UI
 
@@ -386,7 +388,7 @@ sequenceDiagram
     participant RP as ReminderPolicy
     participant WM as WorkManager
     participant RW as ReminderWorker
-    participant REC as Reconciler
+    participant REC as ReconcileInbox
     participant N as PromptNotifier
     actor Me
 
@@ -444,7 +446,7 @@ erDiagram
         string payee_name
         string payee_vpa
         string instrument_last4
-        string rrn UK "nullable"
+        string rrn UK "nullable, unique per direction"
         string note
         string note_status "NEEDS_NOTE, NOTED, NOT_REQUIRED"
         long offsets_txn_id FK "credits only"
@@ -466,7 +468,7 @@ erDiagram
         string period "DAY, WEEK, MONTH"
         long period_start
         long threshold_paise
-        long forecast_date "PACE only"
+        long forecast_day "epoch day for PACE, 0 for limits"
         boolean silent "true for history-import baseline"
         long fired_at
     }
@@ -474,12 +476,12 @@ erDiagram
 
 **Indexes and constraints:**
 - `raw_sms(identity_hash) UNIQUE`: prevents duplicate SMS (FR-D1).
-- `txn(rrn) UNIQUE` (nullable): merges by RRN (FR-D2).
+- `txn(direction, rrn) UNIQUE` (nullable): merges by RRN (FR-D2). The direction is part of the key because a refund or reversal can carry the RRN of the debit it gives back.
 - `txn(direction, occurred_at)`, `txn(note_status)`, `txn(offsets_txn_id)`.
-- `alert_log(kind, period, period_start, threshold_paise) UNIQUE` for LIMIT kinds: the "at most once" guarantee (FR-L8).
-- `CHECK` constraints: `amount_paise > 0`; `debit_type` set only when `direction = DEBIT`; `credit_type` set only when `direction = CREDIT`; `offsets_txn_id` set only for credits.
+- `alert_log(kind, period, period_start, threshold_paise, forecast_day) UNIQUE`; `forecast_day` is 0 for LIMIT kinds: the "at most once" guarantee (FR-L8).
+- Triggers (`TxnRulesCallback`; Room can't declare `CHECK` constraints): `amount_paise > 0`; `debit_type` set only when `direction = DEBIT`; `credit_type` set only when `direction = CREDIT`; `offsets_txn_id` set only for credits.
 
-**DataStore keys** (one `SettingsKeys` object): `reminder_interval`, `reminder_daily_time`, `night_pause_enabled`, `night_pause_start`, `night_pause_end`, `quick_notes` (≤ 3), `lockscreen_details`, `sender_allowlist`, `bank_sim_sub_id`, `raw_retention_days`, `app_lock_enabled`, `hide_in_recents`, `history_imported_at`.
+**DataStore keys** (one `SettingsKeys` object): `reminder_interval`, `reminder_daily_time`, `night_pause_enabled`, `night_pause_start`, `night_pause_end`, `quick_notes` (≤ 3), `lockscreen_details`, `sender_allowlist`, `bank_sim_sub_id`, `raw_retention_days`, `app_lock_enabled`, `hide_in_recents`, `history_imported_at`, `last_reconciled_at`, `last_reminder_at`, `onboarding_done`.
 
 ### Transaction lifecycle
 
@@ -504,7 +506,7 @@ stateDiagram-v2
 ## 10. Key algorithms
 
 ### 10.1 Sender check and parser choice
-1. Normalise the sender: drop the operator prefix and category suffix, so `JD-HDFCBK-S` → `HDFCBK` (`SenderIdUtils.core()`).
+1. Normalise the sender: drop the operator prefix and category suffix, so `JD-HDFCBK-S` → `HDFCBK` (`senderCore()`). Some phones store it without dashes (`JDHDFCBKS`), which gives the same result.
 2. Not in the allowlist → drop (in memory).
 3. **Noise filter** (OTP, promo, balance, mandate registration, collect request) → drop, nothing stored.
 4. `HdfcSmsParser` tries an **ordered list of templates**, one per message type M1–M12. Each template is a regex + a mapping function. The first match wins.
@@ -520,6 +522,10 @@ ingest(raw):
   if txn.isCredit: offsetLinker.tryAutoLink(txn)
   if raw.origin != HISTORY: handlers.forEach { it.onTxnChanged(txn, ChangeReason.NEW) }
 ```
+
+**More duplicate protection.** The inbox and the live broadcast can report slightly different times for one SMS, so the same text from the same sender within 10 minutes is the same SMS. Reconciliation also skips SMS younger than 10 seconds, which are still on their way through `SmsReceiver`.
+
+**`ReconcileInboxUseCase`** looks back 24 hours, or to its last run if that was longer ago, but never past the end of setup, so old SMS can't turn into notifications.
 
 ### 10.3 Countable spend (single indexed query)
 ```sql
@@ -550,16 +556,24 @@ derive(settings):
 ```
 `effective` = the amount if `MANUAL` or `AUTO`, otherwise null.
 
-### 10.5 Limit check (`LimitEvaluator`)
+### 10.5 Limit check (`LimitEvaluator`, pure + `LimitAlertHandler`)
 ```
+LimitEvaluator.evaluate(limit, total):   # pure: no database, clock or notifications
+  return [WARN(80), BREACH(100)]
+    .map    { level → Reached(level, threshold = limit.amount × level.pct / 100) }
+    .filter { total >= it.threshold }
+
+LimitAlertHandler:                       # does the reading, writing and posting
+
 onTxnChanged(txn):                       # also when an offset is linked or unlinked → use the debit
   for limit in effectiveLimits():
     period = PeriodUtils.periodOf(txn.occurredAt, limit.period)   # Mon–Sun weeks, calendar months
     total  = spendRepo.countableSpend(period)
-    for level in [WARN(80), BREACH(100)]:
-      threshold = limit.amount × level.pct / 100
-      if total >= threshold && alertLog.insertIfAbsent(level, period, threshold):
-        alertNotifier.post(limit, level, total, isPast = period.end <= now)
+    for r in LimitEvaluator.evaluate(limit, total):
+      if alertLog.insertIfAbsent(r.level, period, r.threshold):
+        remember it
+    post only the highest new level, isPast = period.end <= now
+      # a finished period alerts for a late SMS (NEW, MERGED), not when I edit or link something
 
 onLimitChanged():                        # current periods only; never alert about past ones
   same loop with period = PeriodUtils.current(limit.period)
@@ -569,9 +583,10 @@ afterHistoryImport():                    # silent baseline: record levels alread
 ```
 
 ### 10.6 Pace forecast (`PaceForecaster`, pure)
+`PaceAlertHandler` runs this after each new debit and from `DailyWorker`, then posts if `PacePolicy` allows it.
 ```
 forecast(dailyTotalsLast14, monthToDate, limit, today):
-  days  = dailyTotalsLast14.sortedDescending().drop(1)        # leave out the biggest day
+  days  = dailyTotalsLast14.sortedDescending().drop(1)        # the 14 finished days before today, without the biggest
   pace  = days.average()                                       # paise per day
   if monthToDate >= limit → AlreadyCrossed
   if pace <= 0 → OnTrack(projected = monthToDate)
@@ -589,11 +604,11 @@ PacePolicy.shouldNotify(f, today, lastPaceAlert):
 
 ### 10.7 Reminder timing (`ReminderPolicy`, pure)
 ```
-nextFireAt(now, oldestUnansweredAt, interval, nightPause):
+nextFireAt(now, oldestUnansweredAt, lastReminderAt, interval, nightPause):
   if interval == OFF || oldestUnansweredAt == null → null
   candidate = if interval == DAILY_AT(t) → next occurrence of t after now
-              else max(oldestUnansweredAt + interval, now + interval)   # first fire, then every interval
-  return nightPause.pushOutOf(candidate)                                # 23:10 → 08:00
+              else max(oldestUnansweredAt, lastReminderAt) + interval   # new txns don't push it back
+  return nightPause.pushOutOf(max(candidate, now))                      # 23:10 → 08:00
 ```
 
 ### 10.8 Refund matching and ranking (`OffsetMatcher`, pure)
@@ -613,6 +628,7 @@ nextFireAt(now, oldestUnansweredAt, interval, nightPause):
 | `NoteReplyReceiver` | My notification reply | Per reply | ~10 ms |
 | `ReminderWorker` | Unique one-time job, reschedules itself | Every 30 min – daily, only while something needs a note | ~50 ms + reconcile |
 | `DailyWorker` | Periodic, ~20:00 | Daily | Pace check + reconcile 24 h + retention clean-up, ~150 ms |
+| `CatchUpWorker` | `BootReceiver`: phone restarted or app updated | Rare | ~150 ms |
 | `ReprocessWorker` | Settings → Re-process | On demand | Seconds, one-off |
 
 No foreground service, no wake locks of its own, no network, no location. **Expected < 1% battery per day.** WorkManager may run jobs a few minutes late while the phone is idle (Doze); the spec accepts this (FR-R6).
@@ -623,9 +639,9 @@ No foreground service, no wake locks of its own, no network, no location. **Expe
 
 | Extension point | Interface | Phase 1 implementations | Release 2+ |
 |---|---|---|---|
-| Input sources | `TransactionSource` → `RawSms`/`ManualInput` | SmsReceiver, HistoryImporter, Reconciler, Manual | Notification Listener, statement PDF import |
+| Input sources | `IngestSmsUseCase` (SMS), `AddManualTxnUseCase` (by hand) | `SmsReceiver`, `ImportHistoryUseCase`, `ReconcileInboxUseCase` (both read through `SmsInbox`), manual entry | Notification Listener, statement PDF import |
 | Bank parsers | `BankSmsParser` (+ templates) | `HdfcSmsParser` | Other banks: one new class + test samples |
-| Reactions to txn changes | `TxnChangedHandler` (Hilt `@IntoSet`, ordered by `priority`) | `LimitEvaluator` (10), `PaceForecaster` (20), `PromptNotifier` (30) | `GroupingHandler` (grouping from notes, note always wins), `RecurringDetector`, `AnomalyDetector` |
+| Reactions to txn changes | `TxnChangedHandler` (Hilt `@IntoSet`, ordered by `priority`) | `LimitAlertHandler` (10), `PaceAlertHandler` (20), `PromptNotifier` (30), `ReminderHandler` (40) | `GroupingHandler` (grouping from notes, note always wins), `RecurringDetector`, `AnomalyDetector` |
 | Limit scope | `LimitSetting.scope` | `ALL` | `GROUP(id)` for per-group limits |
 | Forecasts | `Forecaster` | Monthly pace | Weekly pace, end-of-month projection chart |
 
@@ -641,7 +657,7 @@ No foreground service, no wake locks of its own, no network, no location. **Expe
 - Optional app lock (BiometricPrompt) and `FLAG_SECURE` (hide in recent apps) `[G3]`.
 - Release builds: R8 minification on, Timber tree not installed, no SMS text, note or amount in any log.
 - Database encryption: **undecided** `[G2]` (OPEN-QUESTIONS P2). The trade-off: SQLCipher with a Keystore key protects data on a rooted or stolen phone, but **Auto Backup can't restore it** on a new phone. Current default: no encryption, and rely on Android's full-device encryption.
-- Repo: **private**. SMS test samples anonymised (fake names, UPI IDs, last-4 digits, RRNs). The keystore is **never** in the repo.
+- Repo: meant to be **private**. SMS test samples anonymised (fake names, UPI IDs, last-4 digits, RRNs). The keystore is **never** in the repo.
 
 ---
 

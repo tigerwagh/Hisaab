@@ -1,0 +1,9 @@
+{
+  "result": "PARSED",
+  "type": "CREDIT_CARD_SPEND",
+  "amountPaise": 34000,
+  "channel": "CREDIT_CARD",
+  "payeeName": "TEST STORE",
+  "last4": "0000",
+  "date": "2026-12-12T14:22:10"
+}

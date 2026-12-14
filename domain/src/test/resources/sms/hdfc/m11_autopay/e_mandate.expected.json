@@ -1,0 +1,9 @@
+{
+  "result": "PARSED",
+  "type": "AUTOPAY",
+  "amountPaise": 64900,
+  "channel": "AUTOPAY",
+  "payeeName": "SPOTIFY",
+  "last4": "0000",
+  "date": "2026-12-12"
+}

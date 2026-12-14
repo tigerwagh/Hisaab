@@ -1,0 +1,9 @@
+{
+  "result": "PARSED",
+  "type": "UPI_DEBIT",
+  "amountPaise": 200000,
+  "channel": "UPI",
+  "payeeName": "TEST USER",
+  "last4": "0000",
+  "rrn": "000000000001"
+}

@@ -1,0 +1,9 @@
+{
+  "result": "PARSED",
+  "type": "PAYMENT_FAILED",
+  "amountPaise": 99900,
+  "channel": "CREDIT_CARD",
+  "status": "FAILED",
+  "last4": "0000",
+  "payeeName": "TEST STORE"
+}

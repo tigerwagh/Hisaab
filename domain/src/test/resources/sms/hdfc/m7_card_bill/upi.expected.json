@@ -1,0 +1,11 @@
+{
+  "result": "PARSED",
+  "type": "CARD_BILL_PAID",
+  "amountPaise": 500000,
+  "channel": "UPI",
+  "last4": "0000",
+  "rrn": "000000000001",
+  "date": "2026-12-12",
+  "debitType": "CARD_BILL",
+  "payeeName": "HDFC Bank Credit Card"
+}

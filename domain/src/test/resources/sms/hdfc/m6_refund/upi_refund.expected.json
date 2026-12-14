@@ -1,0 +1,11 @@
+{
+  "result": "PARSED",
+  "type": "CARD_REFUND",
+  "amountPaise": 9900,
+  "channel": "UPI",
+  "payeeVpa": "test@okhdfc",
+  "last4": "0000",
+  "rrn": "000000000001",
+  "date": "2026-12-12",
+  "creditType": "REFUND"
+}

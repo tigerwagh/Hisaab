@@ -1,0 +1,1 @@
+Your UPI txn of Rs.300.00 to TEST USER on 12-12-26 has failed. If debited, the amount will be credited back. UPI Ref 000000000001

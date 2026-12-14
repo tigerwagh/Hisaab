@@ -1,0 +1,40 @@
+---
+title: Credit - refund auto-link or money back
+---
+%% Source: docs/ARCHITECTURE.md section 7, docs/SPEC.md flows F4 and F5
+sequenceDiagram
+    autonumber
+    actor Me
+    participant UC as IngestSmsUseCase
+    participant OL as OffsetLinker
+    participant DB as Room DB
+    participant LE as LimitAlertHandler
+    participant N as PromptNotifier
+    participant LS as Link sheet UI
+
+    Note over UC: HDFC credit SMS arrives
+    UC->>DB: insert raw_sms and txn CREDIT, NEEDS_NOTE
+    UC->>OL: tryAutoLink(credit)
+
+    alt Refund or reversal with exactly one matching debit
+        OL->>DB: type REFUND, offsets_txn_id = debit
+        OL->>LE: re-check the debit's day, week, month
+        LE-->>OL: total went down, no alert
+        UC->>N: refund prompt
+        N-->>Me: Add note, Change link, Later
+    else Ordinary credit, for example 500 from Rahul
+        UC->>N: credit prompt
+        N-->>Me: Add note, Money back, Later
+        opt I tap Money back
+            Me->>N: Money back
+            N->>LS: open the app's link sheet
+            LS->>DB: debits from the last 60 days
+            DB-->>LS: ranked by OffsetMatcher
+            Me->>LS: pick 2,000 Barbeque Nation, Saturday
+            LS->>OL: link(credit, debit)
+            OL->>DB: type MONEY_BACK, offsets_txn_id = debit
+            OL->>LE: re-check Saturday's day, week, month
+            LE-->>LS: new totals, no alert
+            LS-->>Me: Dinner now counts as 1,500
+        end
+    end

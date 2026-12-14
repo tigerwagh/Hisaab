@@ -1,0 +1,11 @@
+{
+  "result": "PARSED",
+  "type": "UPI_DEBIT",
+  "amountPaise": 30000,
+  "channel": "UPI",
+  "status": "PENDING",
+  "payeeName": "TEST USER",
+  "last4": "0000",
+  "rrn": "000000000001",
+  "date": "2026-12-12"
+}

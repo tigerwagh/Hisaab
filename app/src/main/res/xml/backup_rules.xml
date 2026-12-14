@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older. Only my data is backed up: the database and the settings (SPEC NFR-8). -->
+<full-backup-content>
+    <include domain="database" path="hisaab.db" />
+    <include domain="database" path="hisaab.db-wal" />
+    <include domain="file" path="datastore/settings.preferences_pb" />
+</full-backup-content>

@@ -1,0 +1,52 @@
+---
+title: Debit - from GPay payment to saved note
+---
+%% Source: docs/ARCHITECTURE.md section 6, docs/SPEC.md flows F2 and F6
+sequenceDiagram
+    autonumber
+    actor Me
+    participant Bank as GPay and HDFC
+    participant SR as SmsReceiver
+    participant UC as IngestSmsUseCase
+    participant P as HdfcSmsParser
+    participant DB as Room DB
+    participant LE as LimitAlertHandler
+    participant PF as PaceAlertHandler
+    participant N as Notifiers
+    participant RR as NoteReplyReceiver
+
+    Me->>Bank: Pay 250 rupees to Swiggy, no note in GPay
+    Bank->>SR: SMS_RECEIVED from JD-HDFCBK-S, with SIM id
+    SR->>SR: join parts, check sender allowlist
+    SR->>UC: RawSms, inside goAsync (about 10 s allowed)
+    UC->>P: noise filter, in memory
+    UC->>DB: insert raw_sms, unique identity hash
+    UC->>P: parse
+    P-->>UC: debit, UPI, 250, SWIGGY, RRN
+    UC->>DB: insert txn EXPENSE, NEEDS_NOTE
+
+    rect rgba(79, 70, 229, 0.12)
+        Note over UC,N: TxnChangedHandlers run in order
+        UC->>LE: 10 onTxnChanged
+        LE->>DB: countable spend for its day, week, month
+        loop each limit, at 80% and 100%
+            opt reached, and alert_log row is new
+                LE->>N: limit alert
+            end
+        end
+        UC->>PF: 20 onTxnChanged
+        opt PacePolicy allows it
+            PF->>N: pace alert
+        end
+        UC->>N: 30 note prompt, with over-limit line
+    end
+
+    UC-->>SR: done
+    SR->>SR: pendingResult.finish()
+    N-->>Me: 250 paid to SWIGGY. What was this for?
+
+    Me->>N: inline reply "biryani"
+    N->>RR: RemoteInput result
+    RR->>DB: SaveNoteUseCase, txn becomes NOTED
+    RR->>N: show Saved for 2 s, then remove
+    RR->>RR: nothing left to note? cancel the reminder job

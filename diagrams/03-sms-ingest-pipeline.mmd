@@ -1,0 +1,54 @@
+---
+title: SMS ingest pipeline - what happens to one SMS
+---
+%% Source: docs/ARCHITECTURE.md sections 10.1, 10.2, 10.5
+flowchart TD
+    IN(["SMS from SmsReceiver,<br/>ImportHistory or ReconcileInbox"])
+    SENDER{{"HDFC sender?"}}
+    NOISE{{"Noise? M13: OTP,<br/>promo, balance"}}
+    RAW["Insert raw_sms with<br/>unique identity_hash"]
+    DUP{{"New row?"}}
+    PARSE{{"Template M1 to M12<br/>matches?"}}
+    MONEY{{"Looks like<br/>money moved?"}}
+    SAVE["Insert txn, or merge into<br/>the txn with the same RRN"]
+    LINK["If credit: auto-link a refund<br/>with exactly one matching debit"]
+    HIST{{"From history import?"}}
+    HANDLERS["Handlers, in order<br/>10 limit check, 80% and 100%<br/>20 pace forecast<br/>30 note prompt"]
+    SILENT["After the whole import:<br/>silent alert_log baseline"]
+
+    DROP(["Dropped in memory,<br/>never stored"])
+    SEEN(["Ignored as duplicate"])
+    UNREAD(["UNREADABLE, shown<br/>in Needs note"])
+    IGN(["IGNORED, not a<br/>transaction"])
+    DONE(["Done, waiting<br/>for my note"])
+    QUIET(["Done, no notification,<br/>no note needed"])
+
+    IN --> SENDER
+    SENDER -- no --> DROP
+    SENDER -- yes --> NOISE
+    NOISE -- yes --> DROP
+    NOISE -- no --> RAW
+    RAW --> DUP
+    DUP -- no --> SEEN
+    DUP -- yes --> PARSE
+    PARSE -- no --> MONEY
+    MONEY -- yes --> UNREAD
+    MONEY -- no --> IGN
+    PARSE -- yes --> SAVE
+    SAVE --> LINK
+    LINK --> HIST
+    HIST -- no --> HANDLERS
+    HANDLERS --> DONE
+    HIST -- yes --> SILENT
+    SILENT --> QUIET
+
+    classDef step fill:#E0E7FF,stroke:#4F46E5,color:#111111
+    classDef ask fill:#FEF3C7,stroke:#B45309,color:#111111
+    classDef stop fill:#E5E7EB,stroke:#6B7280,color:#111111
+    classDef good fill:#DCFCE7,stroke:#15803D,color:#111111
+    classDef warn fill:#FEE2E2,stroke:#B91C1C,color:#111111
+    class IN,RAW,SAVE,LINK,HANDLERS,SILENT step
+    class SENDER,NOISE,DUP,PARSE,MONEY,HIST ask
+    class DROP,SEEN,IGN stop
+    class DONE,QUIET good
+    class UNREAD warn

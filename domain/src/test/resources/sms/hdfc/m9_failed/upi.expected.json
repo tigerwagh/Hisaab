@@ -1,0 +1,10 @@
+{
+  "result": "PARSED",
+  "type": "PAYMENT_FAILED",
+  "amountPaise": 30000,
+  "channel": "UPI",
+  "status": "FAILED",
+  "payeeName": "TEST USER",
+  "rrn": "000000000001",
+  "date": "2026-12-12"
+}

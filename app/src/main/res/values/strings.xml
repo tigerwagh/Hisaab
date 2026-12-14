@@ -1,0 +1,315 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Hisaab</string>
+
+    <!-- Words used in many places -->
+    <string name="unknown_payee">Unknown</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_fix">Fix</string>
+    <string name="action_open">Open</string>
+    <string name="action_next">Next</string>
+    <string name="action_back">Back</string>
+    <string name="action_close">Close</string>
+    <string name="today">Today</string>
+    <string name="yesterday">Yesterday</string>
+    <string name="add_note">Add note</string>
+    <string name="note_question">What was this for?</string>
+    <string name="period_day">Daily</string>
+    <string name="period_week">Weekly</string>
+    <string name="period_month">Monthly</string>
+
+    <!-- Transaction words -->
+    <string name="channel_upi">UPI</string>
+    <string name="channel_debit_card">Debit card</string>
+    <string name="channel_credit_card">Credit card</string>
+    <string name="channel_atm">ATM</string>
+    <string name="channel_netbanking">Bank transfer</string>
+    <string name="channel_autopay">AutoPay</string>
+    <string name="channel_other">Other</string>
+    <string name="debit_type_expense">Expense</string>
+    <string name="debit_type_self_transfer">Self transfer</string>
+    <string name="debit_type_investment">Investment</string>
+    <string name="debit_type_card_bill">Card bill</string>
+    <string name="credit_type_income">Income</string>
+    <string name="credit_type_refund">Refund</string>
+    <string name="credit_type_money_back">Money back</string>
+    <string name="credit_type_reversal">Reversal</string>
+    <string name="credit_type_self_transfer">Self transfer</string>
+    <string name="status_pending">Pending</string>
+    <string name="status_failed">Failed · not counted</string>
+    <string name="status_reversed">Reversed · not counted</string>
+
+    <!-- Notification channels -->
+    <string name="channel_name_payments">Payments</string>
+    <string name="channel_desc_payments">Asks what each payment was for</string>
+    <string name="channel_name_info">Transaction info</string>
+    <string name="channel_desc_info">Failed and returned payments, and SMS that couldn\'t be read</string>
+    <string name="channel_name_limits">Limit alerts</string>
+    <string name="channel_desc_limits">When a limit reaches 80% or 100%</string>
+    <string name="channel_name_pace">Spending pace</string>
+    <string name="channel_desc_pace">When this month is heading over the limit</string>
+    <string name="channel_name_reminders">Reminders</string>
+    <string name="channel_desc_reminders">Transactions that still need a note</string>
+
+    <!-- Notifications -->
+    <string name="notify_debit_title">%1$s paid to %2$s</string>
+    <string name="notify_debit_title_no_payee">%1$s paid</string>
+    <string name="notify_atm_title">%1$s cash withdrawn</string>
+    <string name="notify_credit_title">%1$s received from %2$s</string>
+    <string name="notify_credit_title_no_payee">%1$s received</string>
+    <string name="notify_refund_title">%1$s refund from %2$s</string>
+    <string name="notify_refund_title_no_payee">%1$s refund</string>
+    <string name="notify_refund_linked">Linked to your %1$s payment on %2$s</string>
+    <string name="notify_over_limit">⚠ %1$s over %2$s limit</string>
+    <string name="notify_at_limit">⚠ %1$s limit reached</string>
+    <string name="notify_money_back">↩ Money back</string>
+    <string name="notify_change_link">Change link</string>
+    <string name="notify_later">Later</string>
+    <string name="notify_reply_hint">biryani, petrol, rent…</string>
+    <string name="notify_saved">Saved ✓</string>
+    <string name="notify_failed_title">Payment failed · %1$s</string>
+    <string name="notify_failed_title_payee">Payment failed · %1$s to %2$s</string>
+    <string name="notify_not_counted">Not counted</string>
+    <string name="notify_reversal_title">%1$s returned</string>
+    <string name="notify_reversal_text">Failed payment reversed</string>
+    <string name="notify_reversal_text_linked">Failed payment to %1$s on %2$s reversed</string>
+    <string name="notify_card_payment_title">Card payment received · %1$s</string>
+    <string name="notify_card_payment_text">Not counted: the card spends already were</string>
+    <string name="notify_unreadable_title">Couldn\'t read an HDFC SMS</string>
+    <string name="notify_unreadable_text">Tap to enter it by hand</string>
+    <string name="notify_locked_title">New transaction</string>
+    <string name="notify_locked_text">Unlock to add a note</string>
+    <string name="notify_locked_alert">Unlock to see the details</string>
+    <plurals name="notify_burst_title">
+        <item quantity="one">%1$d new transaction</item>
+        <item quantity="other">%1$d new transactions</item>
+    </plurals>
+    <string name="notify_burst_text">Add notes</string>
+    <plurals name="notify_reminder_title">
+        <item quantity="one">%1$d transaction needs a note</item>
+        <item quantity="other">%1$d transactions need a note</item>
+    </plurals>
+    <string name="notify_limit_crossed">%1$s limit crossed</string>
+    <string name="notify_limit_crossed_text">%1$s of %2$s (+%3$s)</string>
+    <string name="notify_limit_warning">80%% of %1$s limit</string>
+    <string name="notify_limit_warning_text">%1$s of %2$s · %3$s left</string>
+    <string name="notify_limit_past">Late payment pushed %1$s over a limit</string>
+    <string name="notify_limit_past_warning">Late payment pushed %1$s to 80%% of its limit</string>
+    <string name="notify_limit_past_text">%1$s / %2$s</string>
+    <string name="notify_pace_title">Monthly limit at risk</string>
+    <string name="notify_pace_text">At your current pace (~%1$s/day), you\'ll exceed %2$s around %3$s</string>
+
+    <!-- Navigation -->
+    <string name="tab_home">Home</string>
+    <string name="tab_debits">Debits</string>
+    <string name="tab_credits">Credits</string>
+    <string name="tab_limits">Limits</string>
+
+    <!-- Home -->
+    <string name="home_of_limit_month">of %1$s this month · %2$d%%</string>
+    <string name="home_of_limit_week">of %1$s this week · %2$d%%</string>
+    <string name="home_of_limit_day">of %1$s today · %2$d%%</string>
+    <string name="home_no_limit">spent this month</string>
+    <string name="home_set_limit">Set a limit</string>
+    <string name="home_today">Today</string>
+    <string name="home_week">This week</string>
+    <string name="home_card_of">of %1$s · %2$d%%</string>
+    <string name="home_card_no_limit">No limit</string>
+    <string name="home_recent">Recent</string>
+    <plurals name="home_needs_note">
+        <item quantity="one">%1$d transaction needs a note</item>
+        <item quantity="other">%1$d transactions need a note</item>
+    </plurals>
+    <string name="home_health">Capture may be blocked</string>
+    <string name="home_settings">Settings</string>
+    <string name="pace_will_cross">At this pace (~%1$s/day) you\'ll cross around %2$s</string>
+    <string name="pace_on_track">On track · about %1$s by month end</string>
+    <string name="pace_crossed">Monthly limit crossed</string>
+    <string name="empty_transactions">Your HDFC transactions will appear here</string>
+    <string name="empty_search">Nothing matches</string>
+
+    <!-- Lists -->
+    <string name="list_search">Search note or payee</string>
+    <string name="list_filter_all">All</string>
+    <string name="list_filter_needs_note">Needs note</string>
+    <string name="list_filter_needs_note_count">Needs note %1$d</string>
+    <string name="list_add_debit">Add a payment</string>
+    <string name="list_add_credit">Add money received</string>
+    <string name="row_returned">↩ %1$s back · counts %2$s</string>
+    <string name="row_linked">For %1$s on %2$s</string>
+    <string name="row_linked_no_payee">For your payment on %1$s</string>
+    <string name="row_not_counted">Not counted</string>
+
+    <!-- Needs note -->
+    <string name="needs_note_title">Needs note</string>
+    <string name="needs_note_empty">All caught up</string>
+    <string name="needs_note_start">Write them one by one</string>
+    <string name="needs_note_unreadable">Couldn\'t read</string>
+    <string name="note_save">Save note</string>
+    <string name="note_next">Skip to next</string>
+    <string name="note_label">Note</string>
+
+    <!-- Detail -->
+    <string name="detail_upi_id">UPI ID</string>
+    <string name="detail_channel">Paid with</string>
+    <string name="detail_channel_last4">%1$s · %2$s</string>
+    <string name="detail_reference">Reference</string>
+    <string name="detail_type">Type</string>
+    <string name="detail_type_hint_debit">Only expenses count toward limits</string>
+    <string name="detail_returned">Money back</string>
+    <string name="detail_counts">Counts as %1$s</string>
+    <string name="detail_extra">%1$s extra, ignored for limits</string>
+    <string name="detail_linked_to">Linked to</string>
+    <string name="detail_link">Link to a payment</string>
+    <string name="detail_change_link">Change</string>
+    <string name="detail_unlink">Unlink</string>
+    <string name="detail_sms">Original SMS</string>
+    <string name="detail_sms_deleted">The SMS text was deleted after the retention period</string>
+    <string name="detail_edit">Correct amount or date</string>
+    <string name="detail_delete">Delete</string>
+    <string name="detail_delete_question">Delete this entry?</string>
+    <string name="detail_missing">This transaction no longer exists</string>
+
+    <!-- Link -->
+    <string name="link_title">Which payment is this for?</string>
+    <string name="link_subtitle">%1$s from %2$s</string>
+    <string name="link_empty">No payments in the 60 days before this</string>
+
+    <!-- Manual entry -->
+    <string name="manual_title_new">Add by hand</string>
+    <string name="manual_title_edit">Correct this transaction</string>
+    <string name="manual_title_sms">Enter this SMS by hand</string>
+    <string name="manual_debit">Paid</string>
+    <string name="manual_credit">Received</string>
+    <string name="manual_amount">Amount</string>
+    <string name="manual_payee">Payee (optional)</string>
+    <string name="manual_time">Time</string>
+    <string name="rupee_sign">₹</string>
+
+    <!-- Limits -->
+    <string name="limits_title">Limits</string>
+    <string name="limit_mode_manual">Manual</string>
+    <string name="limit_mode_auto">Auto</string>
+    <string name="limit_mode_off">Off</string>
+    <string name="limit_mode_open">Open</string>
+    <string name="limits_rule" formatted="false">Auto limits: Weekly = 7 × Daily, Monthly = 4 × Weekly. Alerts at 80% and 100%.</string>
+    <string name="limits_spent">%1$s spent · %2$d%%</string>
+    <string name="limits_spent_no_limit">%1$s spent</string>
+    <string name="limits_edit_title">%1$s limit</string>
+    
+    <string name="limits_clear">Clear (go back to automatic)</string>
+    <string name="limits_turn_off">Turn off</string>
+    <string name="limits_turn_on">Turn on</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_reminders">Reminders</string>
+    <string name="settings_reminder">Unanswered payment reminder</string>
+    <string name="settings_reminder_off">Off</string>
+    <string name="settings_reminder_minutes">Every %1$d min</string>
+    <string name="settings_reminder_hours">Every %1$d h</string>
+    <string name="settings_reminder_daily">Once a day at %1$s</string>
+    <string name="settings_night_pause">Night pause</string>
+    <string name="settings_night_pause_range">No reminders %1$s – %2$s</string>
+    <string name="settings_night_start">Pause starts</string>
+    <string name="settings_night_end">Pause ends</string>
+    <string name="settings_quick_notes">Quick notes</string>
+    <string name="settings_quick_notes_empty">Up to 3 shortcuts, such as Chai</string>
+    <string name="settings_quick_note_label">Quick note %1$d</string>
+    <string name="settings_section_privacy">Privacy</string>
+    <string name="settings_lock_screen">Show details on the lock screen</string>
+    <string name="settings_app_lock">App lock</string>
+    <string name="settings_app_lock_hint">Ask for fingerprint or screen lock</string>
+    <string name="settings_app_lock_unavailable">Set a screen lock on this phone first</string>
+    <string name="settings_hide_recents">Hide in recent apps</string>
+    <string name="settings_retention">Keep SMS text for</string>
+    <plurals name="settings_retention_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="settings_section_sms">Bank SMS</string>
+    <string name="settings_phone_setup">Phone setup</string>
+    <string name="settings_phone_setup_hint">Check that nothing blocks the app</string>
+    <string name="settings_senders">Bank senders</string>
+    <string name="settings_senders_hint">Separate with commas. For JD-HDFCBK-S enter HDFCBK.</string>
+    <string name="settings_import">Import the last 3 months</string>
+    <string name="settings_import_hint">Safe to run again, nothing is added twice</string>
+    <string name="settings_reprocess">Re-process SMS</string>
+    <string name="settings_reprocess_hint">Read stored SMS again. Notes and links stay.</string>
+    <string name="settings_section_data">My data</string>
+    <string name="settings_export_csv">Export CSV</string>
+    <string name="settings_export_json">Export JSON</string>
+    <string name="settings_about">Version %1$s · everything stays on this phone</string>
+    <string name="message_imported">Imported %1$d · couldn\'t read %2$d</string>
+    <string name="message_reprocessed">Transactions updated: %1$d</string>
+    <string name="message_exported">Exported</string>
+    <string name="message_working">Working…</string>
+
+    <!-- Phone setup -->
+    <string name="setup_title">Phone setup</string>
+    <string name="setup_sms">Read bank SMS</string>
+    <string name="setup_sms_problem">Without this nothing is captured. If it\'s greyed out: App info → ⋮ → Allow restricted settings.</string>
+    <string name="setup_notifications">Show notifications</string>
+    <string name="setup_notifications_problem">Prompts and limit alerts can\'t be shown</string>
+    <string name="setup_battery">Run in the background</string>
+    <string name="setup_battery_problem">Android may delay or block SMS to save battery</string>
+    <string name="setup_brand">Extra step for this phone</string>
+    <string name="setup_sim">Bank SIM</string>
+    <string name="setup_sim_named">HDFC SMS arrive on SIM %1$d · %2$s</string>
+    <string name="setup_sim_missing">The SIM that receives HDFC SMS isn\'t in this phone</string>
+    <string name="setup_sim_unknown">Couldn\'t detect · watching all SIMs</string>
+    <string name="setup_sim_no_name">Detected. Allow phone access to see its name and notice if it\'s removed.</string>
+    <string name="setup_capture">Last HDFC SMS</string>
+    <string name="setup_capture_at">Handled %1$s</string>
+    <string name="setup_capture_none">None yet</string>
+    <string name="setup_capture_blocked">%1$d SMS were recovered late this week. Something on this phone blocks the app.</string>
+    <string name="setup_ok">OK</string>
+    <string name="setup_problem">Problem</string>
+    <string name="setup_check">Check yourself</string>
+
+    <string name="oem_samsung">Battery → Unrestricted, and keep Hisaab out of Sleeping apps</string>
+    <string name="oem_xiaomi">Turn on Autostart, and set Battery saver to No restrictions</string>
+    <string name="oem_oppo">Turn on Allow auto-launch and Allow background activity</string>
+    <string name="oem_vivo">Allow background activity and high background power use</string>
+    <string name="oem_huawei">App launch → Manage manually, with all three switches on</string>
+    <string name="oem_asus">Turn on Auto-start manager for Hisaab</string>
+
+    <!-- First-run setup -->
+    <string name="onboarding_welcome_title">Know where your money goes</string>
+    <string name="onboarding_welcome_body">Hisaab reads HDFC\'s SMS, asks what each payment was for, and warns you before you overspend.\n\nYour data never leaves this phone. The app can\'t go online.</string>
+    <string name="onboarding_start">Get started</string>
+    <string name="onboarding_sms_title">Read bank SMS</string>
+    <string name="onboarding_sms_body">Only messages from HDFC are read. OTPs and personal messages are never stored.\n\nIf Android says \"Restricted setting\": open App info → ⋮ → Allow restricted settings, then come back.</string>
+    <string name="onboarding_allow">Allow</string>
+    <string name="onboarding_app_info">Open App info</string>
+    <string name="onboarding_notify_title">Show notifications</string>
+    <string name="onboarding_notify_body">This is how you add notes: reply right in the notification, without opening the app.</string>
+    <string name="onboarding_battery_title">Run in the background</string>
+    <string name="onboarding_battery_body">Hisaab sleeps until an SMS arrives. Without this, Android may stop it from waking up.</string>
+    <string name="onboarding_brand_open">Open the setting</string>
+    <string name="onboarding_import_title">Import the last 3 months</string>
+    <string name="onboarding_import_body">So your totals are right from day one. Imported payments don\'t need notes.</string>
+    <string name="onboarding_import_action">Import</string>
+    <string name="onboarding_sim_title">Your bank SIM</string>
+    <string name="onboarding_sim_allow">Show SIM name (optional)</string>
+    <string name="onboarding_limits_title">Set your limits</string>
+    <string name="onboarding_limits_body">Fill in any of these. Longer periods fill in by themselves.</string>
+    <string name="onboarding_limit_auto">Auto: %1$s</string>
+    <string name="onboarding_quick_title">Quick notes</string>
+    <string name="onboarding_quick_body">Notes you write often. They appear as buttons when you reply.</string>
+    <string name="onboarding_finish">Finish</string>
+    <string name="onboarding_done_mark">Done ✓</string>
+
+    <!-- App lock -->
+    <string name="lock_title">Hisaab is locked</string>
+    <string name="lock_unlock">Unlock</string>
+
+    <!-- Errors -->
+    <string name="error_empty_note">Write a few words first</string>
+    <string name="error_invalid_amount">Enter an amount above ₹0</string>
+    <string name="error_not_found">That transaction no longer exists</string>
+    <string name="error_not_allowed">That isn\'t possible for this transaction</string>
+    <string name="error_no_permission">Allow SMS access first</string>
+    <string name="error_storage">Something went wrong. Please try again.</string>
+</resources>

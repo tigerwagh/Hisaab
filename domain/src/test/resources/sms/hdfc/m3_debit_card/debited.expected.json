@@ -1,0 +1,9 @@
+{
+  "result": "PARSED",
+  "type": "DEBIT_CARD_SPEND",
+  "amountPaise": 9900,
+  "channel": "DEBIT_CARD",
+  "payeeName": "TEST CAFE",
+  "last4": "0000",
+  "date": "2026-12-12"
+}

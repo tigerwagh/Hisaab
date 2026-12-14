@@ -1,0 +1,56 @@
+---
+title: Modules and layers - dependencies point one way
+---
+%% Source: docs/ARCHITECTURE.md section 4 and docs/CODING-STANDARDS.md sections 2 and 3
+%% The fourth module, build-logic, only holds Gradle convention plugins, so it is not drawn.
+flowchart TB
+    subgraph APP["app module (Android app)"]
+        SCREEN["feature: *Screen<br/>stateless composables"]
+        VM["feature: *ViewModel<br/>owns the UiState"]
+        ENTRY["ingest, notify, work<br/>receivers and workers"]
+        SHARED["ui/theme, ui/components,<br/>core/util, core/constants"]
+        DI["di<br/>Hilt modules"]
+    end
+
+    subgraph DOMAIN["domain module (pure Kotlin, depends on nothing)"]
+        UC["usecase<br/>*UseCase"]
+        POL["policy<br/>pure rules, no I/O"]
+        SMS["sms, sms/hdfc<br/>parser and templates"]
+        REPO["repository<br/>interfaces only"]
+        MODEL["model, constants,<br/>util, time"]
+    end
+
+    subgraph DATA["data module (Android library)"]
+        IMPL["repository<br/>Room*, DataStore*"]
+        MAP["mapper<br/>entity to domain"]
+        DAO["db<br/>DAOs and entities"]
+        STORE["datastore<br/>settings keys"]
+    end
+
+    SCREEN -- "actions" --> VM
+    SCREEN --> SHARED
+    ENTRY --> SHARED
+    VM --> UC
+    ENTRY --> UC
+    DI -- "binds" --> IMPL
+
+    UC --> POL
+    UC --> SMS
+    UC --> REPO
+    POL --> MODEL
+    SMS --> MODEL
+    REPO --> MODEL
+
+    IMPL -. "implements" .-> REPO
+    IMPL --> MAP
+    IMPL --> DAO
+    IMPL --> STORE
+
+    classDef app fill:#E0E7FF,stroke:#4F46E5,color:#111111
+    classDef dom fill:#DCFCE7,stroke:#15803D,color:#111111
+    classDef dat fill:#FEF3C7,stroke:#B45309,color:#111111
+    classDef group fill:none,stroke:#9CA3AF
+    class APP,DOMAIN,DATA group
+    class SCREEN,VM,ENTRY,SHARED,DI app
+    class UC,POL,SMS,REPO,MODEL dom
+    class IMPL,MAP,DAO,STORE dat

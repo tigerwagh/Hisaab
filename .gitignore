@@ -1,0 +1,21 @@
+# Gradle and Kotlin
+.gradle/
+.kotlin/
+/build
+/captures
+.externalNativeBuild
+.cxx
+
+# This computer only
+local.properties
+.DS_Store
+*.iml
+/.idea/*
+!/.idea/codeStyles/
+
+# Signing keys and built apps: never commit (CODING-STANDARDS §14)
+*.jks
+*.keystore
+keystore.properties
+*.apk
+*.aab

@@ -1,0 +1,9 @@
+{
+  "result": "PARSED",
+  "type": "ATM_WITHDRAWAL",
+  "amountPaise": 200000,
+  "channel": "ATM",
+  "payeeName": "TEST ATM MAIN ROAD",
+  "last4": "0000",
+  "date": "2026-12-12T10:00:00"
+}

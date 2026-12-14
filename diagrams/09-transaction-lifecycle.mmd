@@ -1,0 +1,31 @@
+---
+title: Transaction lifecycle - payment status and note status
+---
+%% Source: docs/ARCHITECTURE.md section 9 (Transaction lifecycle), docs/SPEC.md sections 6 and 7
+stateDiagram-v2
+    state "Payment status" as PAY {
+        [*] --> Pending: SMS says pending
+        [*] --> Success: SMS says debited or credited
+        [*] --> Failed: SMS says failed
+        Pending --> Success: confirmation SMS
+        Pending --> Failed: failure SMS
+        Pending --> Reversed: reversal linked
+        Success --> Reversed: reversal linked
+    }
+
+    state "Note status" as NOTE {
+        [*] --> NeedsNote: live or recovered txn
+        [*] --> NotRequired: imported, failed or info txn
+        NeedsNote --> Noted: I save a note
+        NotRequired --> Noted: I add one anyway
+    }
+
+    note right of PAY
+        Expense debits count toward limits
+        while Pending or Success,
+        not when Failed or Reversed
+    end note
+
+    note right of NOTE
+        Reminders run while anything is NeedsNote
+    end note

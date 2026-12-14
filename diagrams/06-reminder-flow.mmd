@@ -1,0 +1,34 @@
+---
+title: Reminders - for transactions without a note
+---
+%% Source: docs/ARCHITECTURE.md section 8, docs/SPEC.md section 4.5
+sequenceDiagram
+    autonumber
+    participant DB as Room DB
+    participant WS as WorkScheduler
+    participant RP as ReminderPolicy
+    participant WM as WorkManager
+    participant RW as ReminderWorker
+    participant REC as ReconcileInbox
+    participant N as PromptNotifier
+    actor Me
+
+    DB-->>WS: a txn becomes NEEDS_NOTE
+    WS->>RP: nextFireAt(now, oldest unanswered, last reminder, interval, night pause)
+    RP-->>WS: 15:20
+    WS->>WM: enqueue the single "reminder" job for 15:20, REPLACE
+
+    WM->>RW: run at about 15:20
+    RW->>REC: reconcile the last 24 h of the SMS inbox
+    RW->>DB: count NEEDS_NOTE
+
+    alt None left
+        RW-->>WM: finish, nothing scheduled
+    else Some left
+        RW->>N: re-post the group, "3 transactions need a note"
+        N-->>Me: one sound, each item has a reply box
+        RW->>RP: nextFireAt(...)
+        RP-->>RW: next time, moved past 22:00 to 08:00
+        RW->>WS: schedule the next run
+        WS->>WM: enqueue, REPLACE
+    end

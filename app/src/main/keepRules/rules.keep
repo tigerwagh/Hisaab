@@ -1,0 +1,1 @@
+# Extra keep rules for release builds. Hilt, Room, WorkManager and kotlinx.serialization bring their own.

@@ -1,0 +1,9 @@
+{
+  "result": "PARSED",
+  "type": "CARD_BILL_PAID",
+  "amountPaise": 1234500,
+  "channel": "NETBANKING",
+  "last4": "0000",
+  "date": "2026-12-12",
+  "debitType": "CARD_BILL"
+}

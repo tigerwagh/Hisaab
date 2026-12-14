@@ -1,0 +1,8 @@
+{
+  "result": "PARSED",
+  "type": "CARD_PAYMENT_RECEIVED",
+  "amountPaise": 500000,
+  "channel": "CREDIT_CARD",
+  "last4": "0000",
+  "date": "2026-12-12"
+}

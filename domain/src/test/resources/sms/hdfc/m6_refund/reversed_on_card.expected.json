@@ -1,0 +1,10 @@
+{
+  "result": "PARSED",
+  "type": "CARD_REFUND",
+  "amountPaise": 129900,
+  "channel": "CREDIT_CARD",
+  "payeeName": "AMAZON",
+  "last4": "0000",
+  "date": "2026-12-12",
+  "creditType": "REFUND"
+}

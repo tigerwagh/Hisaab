@@ -1,0 +1,62 @@
+---
+title: Data model - Room tables
+---
+%% Source: docs/ARCHITECTURE.md section 9. Settings live in DataStore, not in these tables.
+erDiagram
+    RAW_SMS }o--o| TXN : "parsed into"
+    TXN |o--o{ TXN : "credit offsets debit"
+    LIMIT_SETTING ||--o{ ALERT_LOG : "fires, matched by period"
+
+    RAW_SMS {
+        long id PK
+        string identity_hash UK "sender core + body + smsc time"
+        string sender_raw "e.g. JD-HDFCBK-S"
+        string sender_core "e.g. HDFCBK"
+        string body "null after 180 days"
+        long smsc_at
+        long received_at
+        int sub_id "SIM, nullable"
+        string parse_status "PARSED, UNREADABLE, IGNORED"
+        string message_type "M1 to M13"
+        int parser_version
+        string origin "LIVE, HISTORY, RECONCILE"
+        long txn_id FK
+    }
+    TXN {
+        long id PK
+        string direction "DEBIT, CREDIT"
+        string status "PENDING, SUCCESS, FAILED, REVERSED"
+        string channel "UPI, DEBIT_CARD, CREDIT_CARD, ATM, NETBANKING, AUTOPAY, OTHER"
+        string debit_type "EXPENSE, SELF_TRANSFER, INVESTMENT, CARD_BILL"
+        string credit_type "INCOME, REFUND, MONEY_BACK, REVERSAL, SELF_TRANSFER"
+        long amount_paise "always above 0"
+        long occurred_at "UTC epoch millis"
+        string payee_name
+        string payee_vpa
+        string instrument_last4
+        string rrn UK "nullable, unique per direction"
+        string note
+        string note_status "NEEDS_NOTE, NOTED, NOT_REQUIRED"
+        long offsets_txn_id FK "credits only"
+        string source "SMS, HISTORY, RECONCILE, MANUAL"
+        boolean edited
+        long created_at
+        long updated_at
+    }
+    LIMIT_SETTING {
+        string period PK "DAY, WEEK, MONTH"
+        string scope PK "ALL in Phase 1"
+        string mode "MANUAL, AUTO, OFF, OPEN"
+        long amount_paise "null when OFF or OPEN"
+        long updated_at
+    }
+    ALERT_LOG {
+        long id PK
+        string kind "LIMIT_WARN, LIMIT_BREACH, PACE"
+        string period "DAY, WEEK, MONTH"
+        long period_start
+        long threshold_paise
+        long forecast_day "epoch day for PACE, 0 for limits"
+        boolean silent "true for history baseline"
+        long fired_at
+    }

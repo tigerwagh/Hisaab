@@ -25,55 +25,57 @@ Package root: `com.girish.hisaab` (app name **Hisaab**, decided in OPEN-QUESTION
 
 ```
 Hisaab/
-├── build-logic/convention/     # Gradle convention plugins: AndroidApp, AndroidLibrary, JvmLibrary, Compose, Hilt, Detekt
+├── build-logic/convention/     # Gradle convention plugins: hisaab.android.application, .android.library, .android.compose, .jvm.library, .hilt, .quality
 ├── config/detekt/detekt.yml    # static-analysis rules (§9)
 ├── gradle/libs.versions.toml   # ALL dependency versions; never a version string in a build file
 ├── docs/                       # SPEC, ARCHITECTURE, CODING-STANDARDS, ASSUMPTIONS, OPEN-QUESTIONS, adr/
 ├── scripts/pre-commit          # runs ktlintCheck + detekt
 │
-├── domain/src/main/kotlin/com/girish/expense/domain/
+├── domain/src/main/kotlin/com/girish/hisaab/domain/
 │   ├── model/          # Txn, RawSms, Money, LimitSetting, Period, enums (Direction, Channel, DebitType, CreditType…)
 │   ├── usecase/        # IngestSmsUseCase, SaveNoteUseCase, LinkOffsetUseCase, SaveLimitsUseCase, AddManualTxnUseCase, ReprocessSmsUseCase
 │   ├── policy/         # pure rules: LimitDeriver, LimitEvaluator, PaceForecaster, PacePolicy, ReminderPolicy, OffsetMatcher, BankSimDetector
-│   ├── sms/            # SmsParser interface, NoiseFilter, ParserRegistry, ParseResult
-│   │   └── hdfc/       # HdfcSmsParser + one file per message-type template (UpiDebitTemplate.kt, CardSpendTemplate.kt …)
-│   ├── repository/     # INTERFACES only (implemented in :data)
-│   ├── handler/        # TxnChangedHandler, ChangeReason
+│   ├── sms/            # BankSmsParser interface, NoiseFilter, ParserRegistry, ParseResult, TxnFactory
+│   │   └── hdfc/       # HdfcSmsParser + templates grouped by kind (DebitTemplates.kt, CreditTemplates.kt, StatusTemplates.kt …)
+│   ├── repository/     # INTERFACES only (implemented in :data; SmsInbox in :app)
+│   ├── handler/        # TxnChangedHandler, ChangeReason, LimitAlertHandler, PaceAlertHandler, ReminderHandler, OffsetLinker (I/O around the pure policies), Ports.kt (interfaces app implements)
 │   ├── time/           # AppClock interface
 │   ├── constants/      # ★ LimitConstants, PaceConstants, ReminderConstants, SmsConstants, OffsetConstants
 │   └── util/           # ★ shared PURE helpers (see §4.2)
 │
-├── data/src/main/kotlin/com/girish/expense/data/
+├── data/src/main/kotlin/com/girish/hisaab/data/
 │   ├── db/
 │   │   ├── AppDatabase.kt
 │   │   ├── entity/     # *Entity classes
 │   │   ├── dao/        # *Dao interfaces
-│   │   ├── converter/  # Room TypeConverters
 │   │   └── migration/  # Migration1To2.kt, …
-│   ├── datastore/      # SettingsDataStore, SettingsKeys (★ the only place DataStore keys are defined)
+│   ├── export/         # TxnExporter (CSV, JSON)
+│   ├── datastore/      # SettingsKeys (★ the only place DataStore keys are defined)
 │   ├── mapper/         # ★ ALL entity ⇄ domain mappers, one file per model (TxnMapper.kt …)
 │   ├── repository/     # Room*/DataStore* implementations of domain interfaces
 │   └── di/             # DataModule
 │
-└── app/src/main/kotlin/com/girish/expense/
-    ├── ExpenseApp.kt               # @HiltAndroidApp; Timber planted in debug only
+└── app/src/main/kotlin/com/girish/hisaab/
+    ├── HisaabApp.kt                # @HiltAndroidApp; Timber planted in debug only
     ├── MainActivity.kt
-    ├── di/                         # AppModule, HandlerModule (@IntoSet), DispatchersModule
+    ├── di/                         # AppModule.kt: clock, dispatchers, ports, HandlerModule (@IntoSet)
     ├── core/
-    │   ├── constants/              # ★ NotificationIds, NotificationChannels, WorkNames, IntentKeys, DeepLinks
+    │   ├── constants/              # ★ NotificationIds, NotificationChannels, WorkNames, IntentKeys
+    │   ├── health/                 # HealthChecker: everything that could block capture
+    │   ├── lock/                   # AppLock
     │   ├── oem/                    # ★ OemBackgroundSettings: the ONLY file that mentions phone brands
-    │   ├── permission/             # PermissionChecker, PermissionRequest
+    │   ├── permission/             # AppPermissions
     │   └── util/                   # ★ shared ANDROID helpers (see §4.3)
-    ├── ingest/                     # SmsReceiver, HistoryImporter, Reconciler, SimInfoReader
-    ├── notify/                     # NotificationFactory (★ builds every notification), PromptNotifier, AlertNotifier, NoteReplyReceiver
-    ├── work/                       # ReminderWorker, DailyWorker, ReprocessWorker, WorkScheduler (★ only place that enqueues work)
+    ├── ingest/                     # SmsReceiver, BootReceiver, AndroidSmsInbox, SimInfoReader
+    ├── notify/                     # NotificationFactory (★ builds every notification), NotificationText, NotificationPoster, PromptNotifier, AndroidAlertNotifier, NoteReplyReceiver
+    ├── work/                       # Workers.kt, WorkScheduler (★ only place that enqueues work)
     ├── ui/
-    │   ├── theme/                  # ★ Color.kt, Type.kt, Shape.kt, Spacing.kt, Motion.kt, Theme.kt
+    │   ├── theme/                  # ★ Color.kt, HisaabType.kt, Dimens.kt (spacing, shapes, motion), Theme.kt
     │   ├── components/             # ★ shared composables (see §4.4)
-    │   ├── navigation/             # AppNavHost, Routes
-    │   └── util/                   # ★ UI-only helpers: UiText, ModifierExt, PreviewData
+    │   ├── navigation/             # HisaabNavHost, Destinations, SheetStack + SheetHost (bottom sheets), LaunchTarget (notification taps)
+    │   └── util/                   # ★ UI-only helpers: UiText, Labels, DateText, Effects, PreviewData
     └── feature/
-        ├── home/  needsnote/  debits/  credits/  txndetail/  limits/  settings/  phonesetup/  onboarding/
+        ├── home/  needsnote/  note/  debits/  credits/  txndetail/  linkoffset/  manualentry/  limits/  settings/  phonesetup/  onboarding/
         │   # every feature folder has the same 5 files (§6.1)
 ```
 
@@ -89,9 +91,11 @@ feature/*Screen  →  *ViewModel  →  *UseCase  →  Repository (domain interfa
                                     ↘ policy/* (pure functions, no I/O)
 ```
 
+A policy only decides. Anything that also reads the database or posts a notification is a `handler/` class that calls the policy (ARCHITECTURE §10.5).
+
 | Rule | Enforced by |
 |---|---|
-| `domain` imports no `android.*` / `androidx.*` | detekt `ForbiddenImport` + Konsist test |
+| `domain` imports no `android.*` / `androidx.*` | Konsist test (and it's a plain JVM module) |
 | `feature/a` never imports `feature/b`; shared pieces move to `ui/components` or `domain` | Konsist test |
 | Composables never call repositories or use cases; only their ViewModel | Konsist test |
 | ViewModels never touch `Dao`, `Context` or `NotificationManager` | Konsist test |
@@ -133,13 +137,15 @@ feature/*Screen  →  *ViewModel  →  *UseCase  →  Repository (domain interfa
 | File | Contents |
 |---|---|
 | `ContextExt.kt` | `Context.isIgnoringBatteryOptimizations()`, `Context.hasPermission(...)` |
-| `IntentUtils.kt` | `appDetailsIntent()`, `batterySettingsIntent()`, `safeStart(intent, fallback)` |
+| `IntentUtils.kt` | `appDetailsIntent()`, `batteryExemptionIntent()`, `notificationSettingsIntent()`, `startFirstAvailable(intents)` |
 | `SmsProviderUtils.kt` | Read the inbox by date range, handle the brand-specific SIM column name |
-| `SubscriptionUtils.kt` | Read the subscription ID from the SMS intent; SIM display name |
+| `SubscriptionUtils.kt` | Read the subscription ID from the SMS intent |
+| `SystemClock.kt` | The real `AppClock`: the only code that reads the phone's clock |
+| `DocumentWriter.kt` | Writes an export to a file picked in Android's file picker |
 
 ### 4.4 `app/ui/components/` (shared composables)
 
-`AmountText` (tabular, signed, coloured by type) · `LimitProgressBar` (colour from % thresholds) · `TxnRow` · `DayHeader` · `NoteSheet` · `ModeBadge` (Manual/Auto/Off/Open) · `TypeChip` · `NeedsNoteBanner` · `HealthBanner` · `EmptyState` · `SectionHeader` · `PrimaryButton`.
+`AmountText` (tabular, signed, coloured by type) · `LimitProgressBar` (colour from % thresholds) · `TxnRow` · `TxnDayList` · `DayHeader` · `AppSheetScaffold` · `ScreenScaffold` · `AppCard` · `SettingRow` · `PaceLine` · `ModeBadge` (Manual/Auto/Off/Open) · `TypeChip` · `NeedsNoteBanner` · `HealthBanner` · `EmptyState` · `SectionHeader` · `PrimaryButton`.
 A new screen **builds from these first**. If a screen needs a variant, add a parameter to the component instead of copying it.
 
 ### 4.5 Util rules
@@ -190,7 +196,7 @@ feature/limits/
 ### 6.2 Rules
 - **State down, actions up.** Screens take `state` and `onAction` only. No ViewModel parameters in reusable composables.
 - ViewModel: `val uiState: StateFlow<XUiState>`, built with `stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), initial)`. One-off effects (navigate, toast) go through a `Channel<XEffect>` turned into a Flow.
-- **Theme only:** `ExpenseTheme.colors.accent`, `ExpenseTheme.spacing.md`, `ExpenseTheme.type.hero`. No `Color(0xFF…)`, `12.dp` or `16.sp` in feature code (detekt rule).
+- **Theme only:** `HisaabTheme.colors.accent`, `HisaabTheme.spacing.md`, `HisaabTheme.type.hero`. No `Color(0xFF…)`, `12.dp` or `16.sp` in feature code (`ArchitectureTest`).
 - **Strings:** `stringResource(R.string.…)`. Domain errors and messages reach the UI as `UiText` (`ui/util/UiText.kt`), which is turned into text in the composable.
 - **Amounts:** always `AmountText(money, …)`, which uses `MoneyFormat` and tabular figures. Never format money in a screen.
 - Every screen has a **light and a dark `@Preview`** using `PreviewData` builders.
@@ -217,7 +223,7 @@ feature/limits/
 
 | Concept | Rule |
 |---|---|
-| Money | `@JvmInline value class Money(val paise: Long)` with `plus`, `minus`, `times`, `percentOf`. **Never `Double`/`Float`** (detekt bans `Double` in `domain/model`). |
+| Money | `@JvmInline value class Money(val paise: Long)` with `plus`, `minus`, `times`, `percentOf`. **Never `Double`/`Float`** (`ArchitectureTest` checks `domain`). |
 | Time | Inject `AppClock` (`now(): Instant`, `zone(): ZoneId`). Pure policies take `now` as a **parameter**. Store `Instant` (UTC); compute periods in the zone with `PeriodUtils` only. |
 | Periods | Only `PeriodUtils` knows that weeks start Monday and months follow the calendar. |
 | Errors | Use cases return `Outcome<T>` (`Ok` / `Err(DomainError)`). Parsers return `ParseResult` (`Parsed` / `Noise` / `Unreadable`). **No exceptions cross a layer**; repositories catch database exceptions and turn them into `Err`. |
@@ -231,8 +237,8 @@ feature/limits/
 | Tool | What it checks | Runs |
 |---|---|---|
 | **ktlint** | Formatting, import order | pre-commit, CI |
-| **detekt** (`config/detekt/detekt.yml`) | Complexity and size limits, `!!`, magic numbers, **forbidden calls**: `System.currentTimeMillis`, `Instant.now`, `LocalDate.now`, `LocalDateTime.now`, `ZonedDateTime.now`, `android.util.Log.*`, `println`; **forbidden imports** in `domain`: `android.*`, `androidx.*`; banned file names `Utils.kt`/`Helpers.kt` | pre-commit, CI |
-| **Konsist** (architecture tests, run as unit tests) | §3 layering rules, the 5-file feature layout, `*UseCase` naming, every `util/` file has a matching test file | `./gradlew test`, CI |
+| **detekt** (`config/detekt/detekt.yml`) | Complexity and size limits, `!!`, magic numbers, forbidden imports (`android.util.Log`, `java.net`) | pre-commit, CI |
+| **Konsist** (architecture tests, run as unit tests) | `ArchitectureTest`: §3 layering rules, the 5-file feature layout, clock calls outside `SystemClock`, `Double`/`Float` in `domain`, `Log`/`println`, colours and sizes outside the theme, banned file names, every `domain/util/` file has a matching test file | `./gradlew test`, CI |
 | **Android Lint** | Hard-coded strings, missing translations, accessibility, API-level problems (warnings treated as errors for these) | CI |
 | **verifyNoInternet** (custom Gradle task) | The merged manifest has no `INTERNET` permission | CI |
 | **Kover** | Coverage: `domain/util` = 100%, `domain` overall ≥ 85% | CI |

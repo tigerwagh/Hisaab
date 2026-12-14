@@ -1,0 +1,55 @@
+---
+title: Screens and navigation
+---
+%% Source: docs/SPEC.md sections 4.10, 5 (F1) and 8.3
+flowchart TB
+    LAUNCH(["Open app"])
+    SETUP["First-run setup, once<br/>permissions, battery, import,<br/>bank SIM, limits, quick notes"]
+    LOCK["App lock<br/>optional, off by default"]
+    NOTIF["Notifications"]
+
+    subgraph TABS["Bottom bar"]
+        HOME["Home"]
+        DEBITS["Debits"]
+        CREDITS["Credits"]
+        LIMITS["Limits"]
+    end
+
+    NEEDS["Needs note list"]
+    NOTE["Note sheet"]
+    DETAIL["Transaction detail"]
+    MANUAL["Manual entry"]
+    LINK["Link to a payment"]
+    SETTINGS["Settings"]
+    PHONE["Phone setup<br/>health check"]
+
+    LAUNCH -- "first run" --> SETUP
+    LAUNCH -- "later" --> LOCK
+    SETUP --> HOME
+    LOCK --> HOME
+
+    HOME -- "gear" --> SETTINGS
+    HOME -- "red bar" --> PHONE
+    HOME -- "banner" --> NEEDS
+    HOME -- "recent row" --> DETAIL
+    DEBITS -- "row" --> DETAIL
+    DEBITS -- "plus" --> MANUAL
+    CREDITS -- "row" --> DETAIL
+    NEEDS --> NOTE
+    DETAIL -- "credits only" --> LINK
+    SETTINGS --> PHONE
+
+    NOTIF -- "limit or pace alert" --> HOME
+    NOTIF -- "reminder summary" --> NEEDS
+    NOTIF -- "Money back" --> LINK
+
+    classDef start fill:#E5E7EB,stroke:#6B7280,color:#111111
+    classDef tab fill:#E0E7FF,stroke:#4F46E5,color:#111111
+    classDef sheet fill:#DCFCE7,stroke:#15803D,color:#111111
+    classDef notif fill:#FEF3C7,stroke:#B45309,color:#111111
+    classDef group fill:none,stroke:#9CA3AF
+    class TABS group
+    class LAUNCH,LOCK,SETUP start
+    class HOME,DEBITS,CREDITS,LIMITS tab
+    class NEEDS,NOTE,DETAIL,MANUAL,LINK,SETTINGS,PHONE sheet
+    class NOTIF notif

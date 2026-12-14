@@ -1,0 +1,62 @@
+# Built on top of detekt's defaults. See docs/CODING-STANDARDS.md §9.
+# Bans that need to know types (clock calls, Log, Double for money) are checked by ArchitectureTest instead.
+
+complexity:
+  LongMethod:
+    allowedLines: 40
+    ignoreAnnotated: ['Test']
+  LargeClass:
+    allowedLines: 300
+  LongParameterList:
+    allowedFunctionParameters: 5
+    allowedConstructorParameters: 6
+    ignoreDefaultParameters: true
+    ignoreDataClasses: true
+    ignoreAnnotated: ['Composable', 'Provides']
+  CyclomaticComplexMethod:
+    allowedComplexity: 10
+    ignoreSimpleWhenEntries: true
+  TooManyFunctions:
+    active: false
+
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ['Composable', 'Test']
+  TopLevelPropertyNaming:
+    constantPattern: '[A-Z][_A-Z0-9]*'
+    propertyPattern: '[A-Za-z][_A-Za-z0-9]*'
+    privatePropertyPattern: '_?[A-Za-z][_A-Za-z0-9]*'
+  MatchingDeclarationName:
+    active: false
+
+potential-bugs:
+  UnsafeCallOnNullableType:
+    active: true
+    excludes: []
+
+style:
+  MagicNumber:
+    excludes: ['**/test/**', '**/testFixtures/**', '**/androidTest/**', '**/theme/**', '**/util/PreviewData.kt']
+    ignorePropertyDeclaration: true
+    ignoreCompanionObjectPropertyDeclaration: true
+    ignoreEnums: true
+    ignoreAnnotated: ['Preview', 'ScreenPreviews']
+    ignoreNumbers: ['-1', '0', '1', '2']
+  StringShouldBeRawString:
+    active: false
+  MaxLineLength:
+    maxLineLength: 120
+  ReturnCount:
+    max: 3
+    excludeGuardClauses: true
+  UnusedPrivateFunction:
+    ignoreAnnotated: ['Preview', 'ScreenPreviews']
+  ForbiddenImport:
+    active: true
+    forbiddenImports:
+      - value: 'android.util.Log'
+        reason: 'Use Timber, and never log personal data.'
+      - value: 'java.net.*'
+        reason: 'The app is offline.'
+  ForbiddenComment:
+    active: true

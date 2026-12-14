@@ -1,0 +1,23 @@
+---
+title: Limit modes - how Daily, Weekly and Monthly change state
+---
+%% Source: docs/ARCHITECTURE.md ADR-004 and section 10.4, docs/SPEC.md section 4.8
+stateDiagram-v2
+    [*] --> Open
+    Open --> Auto: shorter limit gets a value
+    Auto --> Open: shorter limit cleared or off
+    Open --> Manual: I enter an amount
+    Auto --> Manual: I override it
+    Manual --> Auto: I clear it, shorter limit has a value
+    Manual --> Open: I clear it, no shorter limit
+    Open --> Off: I turn it off
+    Auto --> Off: I turn it off
+    Manual --> Off: I turn it off
+    Off --> Open: I turn it on
+
+    note right of Auto
+        Weekly = 7 x Daily
+        Monthly = 4 x Weekly
+        Daily is never Auto
+        Never filled from a longer limit
+    end note

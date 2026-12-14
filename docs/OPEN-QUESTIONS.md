@@ -52,7 +52,7 @@
 
 ## Part 2: Still open
 
-**⭐ P1. Real HDFC SMS samples + the exact sender text.** *(Blocks the parser.)*
+**⭐ P1. Real HDFC SMS samples + the exact sender text.** *(The parser is written from HDFC's publicly known wording and is **unverified** until it has read real SMS. Anything it can't read goes to "Couldn't read", and Settings → Re-process SMS repairs it after a parser update.)*
 Copy 2–3 real SMS for each of the following, with names, UPI IDs, card/account digits and reference numbers replaced by `X`: UPI sent · UPI received · debit card spend · ATM withdrawal · credit card spend · credit card refund · credit card bill payment (from the account) · credit card "payment received" · a failed payment · a reversal · an AutoPay debit · salary/NEFT credit.
 Also: is the sender exactly `JD-HDFCBK-S` (HDFC's usual ID), or really `JD-HDFCK-S`? Do card SMS come from the same sender?
 A:
