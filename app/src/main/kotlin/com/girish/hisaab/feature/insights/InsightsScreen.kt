@@ -12,6 +12,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -37,6 +39,7 @@ import com.girish.hisaab.domain.model.PeriodType
 import com.girish.hisaab.domain.util.format
 import com.girish.hisaab.ui.components.AmountText
 import com.girish.hisaab.ui.components.AppCard
+import com.girish.hisaab.ui.components.AppIcon
 import com.girish.hisaab.ui.components.AppIconButton
 import com.girish.hisaab.ui.components.CategoryDot
 import com.girish.hisaab.ui.components.ChoiceOption
@@ -57,6 +60,7 @@ import com.girish.hisaab.ui.util.dayText
 import com.girish.hisaab.ui.util.label
 import com.girish.hisaab.ui.util.monthAndYear
 import com.girish.hisaab.ui.util.shortDate
+import java.time.YearMonth
 import java.time.temporal.ChronoUnit
 
 /** Rows that aren't picked fade to this while one is. */
@@ -78,7 +82,7 @@ fun InsightsScreen(state: InsightsUiState, onAction: (InsightsAction) -> Unit, m
                     if (type == null) isPickingDates = true else onAction(InsightsAction.PickPeriod(type))
                 }
             }
-            item(key = "navigator", contentType = "navigator") { RangeNavigator(insights, state.canGoLater, onAction) }
+            item(key = "navigator", contentType = "navigator") { RangeNavigator(state, insights, onAction) }
             if (insights.categories.isEmpty()) {
                 item(key = "empty", contentType = "empty") { EmptyState(stringResource(R.string.insights_empty)) }
             } else {
@@ -110,27 +114,38 @@ private fun RangeFilter(selected: PeriodType?, onSelect: (PeriodType?) -> Unit) 
     )
 }
 
-/** ‹  December 2026  › */
+/** ‹  December 2026 ▾  ›. On Monthly, the month opens a list of recent months. */
 @Composable
-private fun RangeNavigator(insights: Insights, canGoLater: Boolean, onAction: (InsightsAction) -> Unit) {
+private fun RangeNavigator(state: InsightsUiState, insights: Insights, onAction: (InsightsAction) -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         AppIconButton(
             R.drawable.ic_chevron_left,
             stringResource(R.string.insights_earlier),
             { onAction(InsightsAction.Earlier) },
         )
-        Text(
-            rangeText(insights),
-            Modifier.weight(1f),
-            color = HisaabTheme.colors.textPrimary,
-            style = HisaabTheme.type.bodyStrong,
-            textAlign = TextAlign.Center,
-        )
+        val shown = state.shownMonth
+        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+            if (shown == null || state.months.isEmpty()) {
+                Text(
+                    rangeText(insights),
+                    color = HisaabTheme.colors.textPrimary,
+                    style = HisaabTheme.type.bodyStrong,
+                    textAlign = TextAlign.Center,
+                )
+            } else {
+                MonthPicker(
+                    label = rangeText(insights),
+                    months = state.months,
+                    shown = shown,
+                    onPick = { onAction(InsightsAction.PickMonth(it)) },
+                )
+            }
+        }
         AppIconButton(
             R.drawable.ic_chevron_right,
             stringResource(R.string.insights_later),
             { onAction(InsightsAction.Later) },
-            enabled = canGoLater,
+            enabled = state.canGoLater,
         )
     }
 }
@@ -178,6 +193,44 @@ private fun DonutMiddle(picked: CategorySpend?, total: Money) {
                 color = HisaabTheme.colors.textSecondary,
                 style = HisaabTheme.type.caption,
             )
+        }
+    }
+}
+
+/** "December 2026 ▾": a list of the recent months, the one on show ticked (SPEC FR-I6). */
+@Composable
+private fun MonthPicker(label: String, months: List<YearMonth>, shown: YearMonth, onPick: (YearMonth) -> Unit) {
+    var isOpen by rememberSaveable { mutableStateOf(false) }
+    val pickMonth = stringResource(R.string.insights_pick_month)
+    Box {
+        Row(
+            Modifier
+                .clickable(role = Role.DropdownList, onClickLabel = pickMonth) { isOpen = true }
+                .padding(horizontal = HisaabTheme.spacing.sm, vertical = HisaabTheme.spacing.xs),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(HisaabTheme.spacing.xs),
+        ) {
+            Text(label, color = HisaabTheme.colors.textPrimary, style = HisaabTheme.type.bodyStrong)
+            AppIcon(R.drawable.ic_expand_more, null)
+        }
+        DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
+            months.forEach { month ->
+                val isShown = month == shown
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            monthAndYear(month.atDay(1)),
+                            color = if (isShown) HisaabTheme.colors.accent else HisaabTheme.colors.textPrimary,
+                            style = if (isShown) HisaabTheme.type.bodyStrong else HisaabTheme.type.body,
+                        )
+                    },
+                    onClick = {
+                        isOpen = false
+                        onPick(month)
+                    },
+                    modifier = Modifier.semantics { selected = isShown },
+                )
+            }
         }
     }
 }
@@ -328,7 +381,8 @@ private fun chartDescription(categories: List<CategorySpend>): String {
 @ScreenPreviews
 @Composable
 private fun InsightsScreenPreview() = HisaabTheme {
-    InsightsScreen(InsightsUiState(PreviewData.insights), {})
+    val month = YearMonth.from(PreviewData.insights.span.firstDay)
+    InsightsScreen(InsightsUiState(PreviewData.insights, months = listOf(month, month.minusMonths(1))), {})
 }
 
 @ScreenPreviews

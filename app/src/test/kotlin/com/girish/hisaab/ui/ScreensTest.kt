@@ -4,6 +4,9 @@ import android.app.Application
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
@@ -20,6 +23,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.girish.hisaab.domain.model.Category
 import com.girish.hisaab.domain.model.Direction
+import com.girish.hisaab.domain.model.InsightsRange
 import com.girish.hisaab.domain.model.Money
 import com.girish.hisaab.domain.model.PaceForecast
 import com.girish.hisaab.domain.model.PeriodType
@@ -49,6 +53,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import java.time.LocalDate
+import java.time.YearMonth
 import java.time.ZoneOffset
 
 /** What the main screens show, and what a tap sends back. */
@@ -157,6 +162,34 @@ class ScreensTest {
         assertThat(actions)
             .containsExactly(InsightsAction.PickPeriod(PeriodType.WEEK), InsightsAction.PickCategory(0))
             .inOrder()
+    }
+
+    @Test
+    fun insights_monthList_picksAnEarlierMonth() {
+        val actions = mutableListOf<InsightsAction>()
+        val december = YearMonth.of(2026, 12)
+        val months = (0L..5L).map(december::minusMonths)
+        compose.setContent {
+            HisaabTheme { InsightsScreen(InsightsUiState(PreviewData.insights, months = months), actions::add) }
+        }
+
+        compose.onNodeWithText("December 2026").performClick()
+        compose.onNodeWithText("July 2026").assertIsDisplayed()
+        compose.onNodeWithText("September 2026").performClick()
+
+        assertThat(actions).containsExactly(InsightsAction.PickMonth(YearMonth.of(2026, 9)))
+    }
+
+    @Test
+    fun insights_weekly_hasNoMonthList() {
+        val weekly = PreviewData.insights.copy(
+            range = InsightsRange.Calendar(PeriodType.WEEK, LocalDate.of(2026, 12, 14)),
+        )
+        compose.setContent {
+            HisaabTheme { InsightsScreen(InsightsUiState(weekly, months = listOf(YearMonth.of(2026, 12))), {}) }
+        }
+
+        compose.onNode(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.DropdownList)).assertDoesNotExist()
     }
 
     @Test

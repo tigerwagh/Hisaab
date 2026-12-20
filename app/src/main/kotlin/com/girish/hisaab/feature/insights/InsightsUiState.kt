@@ -7,6 +7,7 @@ import com.girish.hisaab.domain.model.InsightsRange
 import com.girish.hisaab.domain.model.PeriodType
 import com.girish.hisaab.domain.model.TxnWithLinks
 import java.time.LocalDate
+import java.time.YearMonth
 
 data class InsightsUiState(
     /** Null until the first numbers are in. */
@@ -17,7 +18,13 @@ data class InsightsUiState(
     val canGoLater: Boolean = false,
     /** The last day that can be picked. */
     val today: LocalDate = LocalDate.MAX,
+    /** The months offered in the month list: this month first, then earlier ones (SPEC FR-I6). */
+    val months: List<YearMonth> = emptyList(),
 ) {
+    /** The month on show, when the Monthly filter is on. */
+    val shownMonth: YearMonth?
+        get() = insights?.takeIf { periodType == PeriodType.MONTH }?.let { YearMonth.from(it.span.firstDay) }
+
     /** The selected filter: a period type, or null for picked dates. */
     val periodType: PeriodType? get() = (insights?.range as? InsightsRange.Calendar)?.type
 

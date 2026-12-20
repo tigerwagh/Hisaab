@@ -23,7 +23,7 @@
 | B5 | A **note on every txn**; no classification | Categories removed from Phase 1 | FR-N10, ADR-003 |
 | B6 | **Prompt for credits** too, in a separate **Credits** section | Credit prompt + Credits tab | FR-N3, FR-U4 |
 | C1–C5 | No categories, no learning, no cloud AI for now; **the note always wins** later | Automatic grouping and learning postponed to Release 2; extension point documented | §1.2, ADR-003 |
-| C6 | (Dec 2026) A **required category** on every expense, from a fixed list: Food, Drinks, Travel, Groceries, Shopping, Rent, Entertainment, Others. An **Insights** tab with a donut, bars and Day/Week/Month/Custom filters. Expense notifications open the app; old payments aren't reopened | `txn.category` column (schema 2); *Add details* button; credits keep the reply box | FR-K1–K6, FR-I1–I5, ADR-003b |
+| C6 | (Dec 2026) A **required category** on every expense, from a fixed list: Food, Drinks, Travel, Groceries, Shopping, Rent, Entertainment, Others. An **Insights** tab with a donut, bars and Day/Week/Month/Custom filters, and a list to pick any of the last 6 months. Expense notifications open the app; old payments aren't reopened | `txn.category` column (schema 2); *Add details* button; credits keep the reply box | FR-K1–K6, FR-I1–I6, ADR-003b |
 | D1 | Independent limits; only the **longer** period auto-fills (weekly 2,000 → monthly 8,000) | Modes MANUAL/AUTO/OFF/OPEN; Weekly = 7× Daily, Monthly = 4× Weekly | FR-L1–L5, ADR-004 |
 | D2 | Don't exclude rent etc. | Every EXPENSE counts | FR-T1 |
 | D3 | Week = **Monday–Sunday** | `PeriodUtils` | §6 |

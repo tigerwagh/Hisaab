@@ -245,6 +245,7 @@ I pay almost everything with Google Pay (UPI) and my HDFC debit and credit cards
 | FR-I2 | Range filter: **Daily · Weekly · Monthly · Custom** (a date-range picker, up to today). ‹ › step to the period before or after; › is off when the range includes today. A custom range steps by its own length. |
 | FR-I3 | A **donut** (each category's share, biggest first from the top, with the total in the middle) and **bars** for every category (amount, number of payments, percentage). Tapping a slice or a row picks that category: the others fade, the middle shows its amount and share, and the payment list below shows only its payments. Tapping again shows everything. |
 | FR-I4 | Totals use the same countable spend as Home and Limits (§6): expenses that went through, minus money that came back. So the categories always add up to the Home total for the same period. Nothing is stored; it's calculated each time. |
+| FR-I6 | **Month list:** on Monthly, the month name is a dropdown ("December 2026 ▾") listing **this month and the 5 before it**, newest first, with the one on show highlighted. Picking one shows that month; the app always opens on the current month. ‹ › still step one month at a time, including further back. A month from before the first-run import (90 days, FR-C5) only has what was entered by hand, so it can be empty. |
 | FR-I5 | The total card compares with the same length of time just before: "↑ ₹1,200 more than the month before". Tapping a payment opens its detail sheet, where I can set a missing category. |
 
 ---
@@ -315,7 +316,7 @@ A credit still works without opening the app: **✏️ Add note** replies from t
 ### F12. See where my money went (Insights)
 1. I open **Insights**. It shows this month: "Spent ₹18,010 · ↑ ₹1,510 more than the month before", a donut, and a bar per category.
 2. I tap **Food** (on the donut or its bar). The other categories fade; the middle shows "Food ₹2,400 · 13%"; the list below shows only Food payments.
-3. I switch to **Weekly** and tap ‹ to see last week, or **Custom** to pick 1–15 Dec.
+3. I tap **December 2026 ▾** and pick **October 2026** to see that month. Or I switch to **Weekly** and tap ‹ to see last week, or **Custom** to pick 1–15 Dec.
 4. An old payment shows as **Uncategorised**. I tap it in the list and give it a category from its detail sheet.
 
 ---
@@ -474,7 +475,7 @@ Bottom bar with 5 tabs: **Home · Debits · Credits · Insights · Limits**. Deb
 ┌────────────────────────────────────┐
 │ Insights                           │
 │ [Daily] [Weekly] [Monthly] [Custom]│
-│ ‹         December 2026          › │
+│ ‹        December 2026 ▾         › │  ← tap: this month + 5 before
 │ ┌────────────────────────────────┐ │
 │ │ Spent                          │ │
 │ │ ₹18,010                        │ │

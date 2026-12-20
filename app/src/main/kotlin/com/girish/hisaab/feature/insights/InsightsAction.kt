@@ -2,10 +2,14 @@ package com.girish.hisaab.feature.insights
 
 import com.girish.hisaab.domain.model.PeriodType
 import java.time.LocalDate
+import java.time.YearMonth
 
 sealed interface InsightsAction {
     /** Day, week or month, starting from today. */
     data class PickPeriod(val type: PeriodType) : InsightsAction
+
+    /** A month chosen from the month list (SPEC FR-I6). */
+    data class PickMonth(val month: YearMonth) : InsightsAction
 
     data class PickDates(val from: LocalDate, val to: LocalDate) : InsightsAction
 

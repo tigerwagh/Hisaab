@@ -3,6 +3,7 @@ package com.girish.hisaab.feature.insights
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.girish.hisaab.domain.model.InsightsRange
+import com.girish.hisaab.domain.model.PeriodType
 import com.girish.hisaab.domain.time.AppClock
 import com.girish.hisaab.domain.time.today
 import com.girish.hisaab.domain.usecase.ObserveInsightsUseCase
@@ -15,7 +16,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.update
+import java.time.YearMonth
 import javax.inject.Inject
+
+/** How many months the month list offers, this one included (SPEC FR-I6). */
+private const val MONTHS_TO_PICK = 6L
 
 /** Spend by category for a day, week, month or picked dates (SPEC FR-I). Reads only; it changes nothing. */
 @HiltViewModel
@@ -34,12 +39,20 @@ class InsightsViewModel @Inject constructor(
         picked,
     ) { insights, pick ->
         val today = clock.today()
-        InsightsUiState(insights, pick, canGoLater = insights.span.lastDay < today, today = today)
+        val thisMonth = YearMonth.from(today)
+        InsightsUiState(
+            insights,
+            pick,
+            canGoLater = insights.span.lastDay < today,
+            today = today,
+            months = (0 until MONTHS_TO_PICK).map(thisMonth::minusMonths),
+        )
     }.asUiState(viewModelScope, InsightsUiState())
 
     fun onAction(action: InsightsAction) {
         when (action) {
             is InsightsAction.PickPeriod -> show(InsightsRange.Calendar(action.type, clock.today()))
+            is InsightsAction.PickMonth -> show(InsightsRange.Calendar(PeriodType.MONTH, action.month.atDay(1)))
             is InsightsAction.PickDates -> show(InsightsRange.Custom(action.from, action.to))
             InsightsAction.Earlier -> range.update { it.shift(-1) }
             InsightsAction.Later -> if (uiState.value.canGoLater) range.update { it.shift(1) }

@@ -173,6 +173,7 @@
     <string name="insights_earlier">Earlier</string>
     <string name="insights_later">Later</string>
     <string name="insights_pick_dates">Pick dates</string>
+    <string name="insights_pick_month">Pick a month</string>
     <string name="insights_spent">Spent</string>
     <string name="insights_by_category">By category</string>
     <string name="insights_payments">Payments</string>
