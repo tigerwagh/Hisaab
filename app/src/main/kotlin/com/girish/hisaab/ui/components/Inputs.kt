@@ -6,11 +6,14 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -94,6 +97,46 @@ fun DateDialog(initial: LocalDate, onPick: (LocalDate) -> Unit, onDismiss: () ->
         dismissButton = { QuietButton(stringResource(R.string.action_cancel), onDismiss) },
     ) { DatePicker(state) }
 }
+
+/** Picks a first and last day, both included. Days after [latest] can't be picked. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun DateRangeDialog(
+    initialFrom: LocalDate,
+    initialTo: LocalDate,
+    latest: LocalDate,
+    onPick: (LocalDate, LocalDate) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    // The picker works in UTC days, like DateDialog.
+    val lastMillis = latest.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+    val state = rememberDateRangePickerState(
+        initialSelectedStartDateMillis = initialFrom.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
+        initialSelectedEndDateMillis = initialTo.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
+        selectableDates = object : SelectableDates {
+            override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis <= lastMillis
+        },
+    )
+    DatePickerDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            QuietButton(
+                stringResource(R.string.action_save),
+                onClick = {
+                    val from = state.selectedStartDateMillis
+                    if (from != null) {
+                        val to = state.selectedEndDateMillis ?: from
+                        onPick(utcDay(from), utcDay(to))
+                    }
+                    onDismiss()
+                },
+            )
+        },
+        dismissButton = { QuietButton(stringResource(R.string.action_cancel), onDismiss) },
+    ) { DateRangePicker(state, Modifier.weight(1f)) }
+}
+
+private fun utcDay(millis: Long): LocalDate = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

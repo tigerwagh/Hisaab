@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.room.Room
 import com.girish.hisaab.data.db.AppDatabase
+import com.girish.hisaab.data.db.Migrations
 import com.girish.hisaab.data.db.TxnRulesCallback
 import com.girish.hisaab.data.db.dao.AlertLogDao
 import com.girish.hisaab.data.db.dao.LimitDao
@@ -62,6 +63,7 @@ internal object StorageModule {
     fun database(@ApplicationContext context: Context): AppDatabase =
         Room.databaseBuilder(context, AppDatabase::class.java, AppDatabase.NAME)
             .addCallback(TxnRulesCallback)
+            .addMigrations(*Migrations.ALL)
             .build()
 
     @Provides

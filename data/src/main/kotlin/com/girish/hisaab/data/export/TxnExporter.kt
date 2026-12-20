@@ -43,6 +43,7 @@ class TxnExporter @Inject constructor(private val txns: TxnRepository, private v
         last4 = txn.instrumentLast4,
         reference = txn.rrn,
         note = txn.note,
+        category = txn.category?.name,
         linkedTo = txn.offsetsTxnId,
         source = txn.source.name,
     )
@@ -61,19 +62,20 @@ class TxnExporter @Inject constructor(private val txns: TxnRepository, private v
         val last4: String?,
         val reference: String?,
         val note: String?,
+        val category: String?,
         val linkedTo: Long?,
         val source: String,
     ) {
         fun cells(): List<String?> = listOf(
             id.toString(), date, direction, type, status, channel, amount, payee, upiId, last4, reference, note,
-            linkedTo?.toString(), source,
+            category, linkedTo?.toString(), source,
         )
     }
 
     private companion object {
         val COLUMNS = listOf(
             "id", "date", "direction", "type", "status", "channel", "amount", "payee", "upiId", "last4", "reference",
-            "note", "linkedTo", "source",
+            "note", "category", "linkedTo", "source",
         )
     }
 }

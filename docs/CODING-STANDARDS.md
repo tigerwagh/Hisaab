@@ -33,7 +33,7 @@ Hisaab/
 │
 ├── domain/src/main/kotlin/com/girish/hisaab/domain/
 │   ├── model/          # Txn, RawSms, Money, LimitSetting, Period, enums (Direction, Channel, DebitType, CreditType…)
-│   ├── usecase/        # IngestSmsUseCase, SaveNoteUseCase, LinkOffsetUseCase, SaveLimitsUseCase, AddManualTxnUseCase, ReprocessSmsUseCase
+│   ├── usecase/        # IngestSmsUseCase, SaveDetailsUseCase, LinkOffsetUseCase, SaveLimitsUseCase, AddManualTxnUseCase, ReprocessSmsUseCase
 │   ├── policy/         # pure rules: LimitDeriver, LimitEvaluator, PaceForecaster, PacePolicy, ReminderPolicy, OffsetMatcher, BankSimDetector
 │   ├── sms/            # BankSmsParser interface, NoiseFilter, ParserRegistry, ParseResult, TxnFactory
 │   │   └── hdfc/       # HdfcSmsParser + templates grouped by kind (DebitTemplates.kt, CreditTemplates.kt, StatusTemplates.kt …)
@@ -163,7 +163,7 @@ A new screen **builds from these first**. If a screen needs a variant, add a par
 | Packages | lowercase, no underscores | `feature.needsnote` |
 | Classes, objects, interfaces | PascalCase, nouns | `LimitEvaluator`, `TxnRepository` |
 | Interface implementations | Technology prefix | `RoomTxnRepository`, `DataStoreSettingsRepository` (never `TxnRepositoryImpl`) |
-| Use cases | Verb + noun + `UseCase`; one `operator fun invoke` | `SaveNoteUseCase` |
+| Use cases | Verb + noun + `UseCase`; one `operator fun invoke` | `SaveDetailsUseCase` |
 | Pure policies | `object` + noun | `object PaceForecaster` |
 | Functions | camelCase verbs | `countableSpend()`, `derive()` |
 | Booleans | `is`/`has`/`should`/`can` | `isPast`, `shouldNotify` |

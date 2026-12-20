@@ -43,13 +43,23 @@
 - **Catch-all:** *Needs note* screen + **reminders** on the interval I choose `[B3]` (ADR-005b).
 - Rejected: a floating overlay (intrusive, extra permission, restricted by phone brands), full-screen intent (restricted on Android 14+), bubbles (designed for chat).
 - Android allows **at most 3 buttons** per notification. That's why Debit = 2 (Add note, Later) and Credit = 3 (Add note, Money back, Later).
+- **Since 0.2.0 (ADR-003b):** an **expense** prompt's first button is **Add details**, which opens the note sheet, because a notification can't show a text box and a category picker together. A reply box only gives free text, and `setChoices` shows about 3–5 chips, so it can't make a category required. Credits and non-expense debits keep the reply box. A reply from an older notification's reply box on an expense still works: the note is saved and the prompt comes back asking for the category (`SaveDetailsUseCase(allowPartial = true)`).
 
 ### ADR-003: Grouping and learning postponed `[C1]–[C5]`
 
-Phase 1 stores **notes only**; there is no category column. Release 2 adds grouping as:
-- new tables (`txn_group`, `group_rule`) through a normal Room migration, with no change to `txn`;
+Phase 1 (0.1.0) stored **notes only**. Release 2 adds *automatic* grouping as:
+- new tables (`txn_group`, `group_rule`) through a normal Room migration;
 - a `TxnChangedHandler` (§12) that groups after a note is saved;
 - the rule **"the note always wins"** `[C2]`: a group chosen from my note can never be overwritten by an automatic rule.
+
+### ADR-003b: A fixed category I pick myself, in 0.2.0 `[C6]`
+
+- **What:** a nullable `txn.category` column holding a `Category` enum name (Food · Drinks · Travel · Groceries · Shopping · Rent · Entertainment · Others). Schema 1 → 2 by `Migrations.MIGRATION_1_2` (`ALTER TABLE txn ADD COLUMN category TEXT`), tested by `MigrationTest`.
+- **Why a column and not ADR-003's tables:** I pick the category myself, so it's a fact about the payment, like the note. Release 2's automatic groups and rules can still be added as their own tables; when they come, "the note (and the category I picked) always wins".
+- **Why an enum and not a table:** the list is fixed and small. Making it editable later means one more migration that copies the names into a `category` table.
+- **Done rule:** `Txn.detailsStatus`: an expense is `NOTED` only with both a note and a category; credits and other debit types need a note. `NoteStatus` keeps its names, so reminders, badges and *Needs details* work unchanged.
+- **Old rows** keep `NOTED` with a null category (*Uncategorised*), so nothing reminds me about them (SPEC FR-K4).
+- **Insights** splits the rows behind countable spend (§10.3) by category in `CategoryBreakdown` (pure), so its total always equals Home's. Nothing new is stored.
 
 ### ADR-004: Limits: four modes, filled in upward only `[D1]`
 
@@ -139,7 +149,8 @@ Background capture can only be broken by a brand's battery manager. Five layers 
 | Testing | JUnit 4 + **Truth** + **Turbine** + Robolectric + Room in-memory DB + Compose UI test | Hand-written fakes; MockK only as a last resort |
 | Build | Gradle Kotlin DSL + **version catalog** + a convention plugin in `build-logic/` | All modules share one setup |
 | CI | GitHub Actions: `./gradlew check` on every push | |
-| **Not used** | Firebase, analytics, crash reporting, ads, Vico/charts, Glance widget, any network library | Phase 1 needs none of these |
+| Charts | **Compose `Canvas`**, drawn by hand (`ui/components/Charts.kt`) | A donut and bars are ~150 lines. No dependency, the theme applies, and `verifyNoInternet` and R8 need no changes |
+| **Not used** | Firebase, analytics, crash reporting, ads, Vico or any chart library, Glance widget, any network library | None is needed |
 
 **SDK levels:** `minSdk 26` (Android 8.0) · `targetSdk` = latest stable · `compileSdk` = latest stable, including its minor version (Compose needs it).
 
@@ -448,6 +459,7 @@ erDiagram
         string instrument_last4
         string rrn UK "nullable, unique per direction"
         string note
+        string category "debits only, nullable: FOOD, DRINKS, TRAVEL, GROCERIES, SHOPPING, RENT, ENTERTAINMENT, OTHERS (schema 2)"
         string note_status "NEEDS_NOTE, NOTED, NOT_REQUIRED"
         long offsets_txn_id FK "credits only"
         string source "SMS, HISTORY, RECONCILE, MANUAL"
@@ -499,7 +511,9 @@ stateDiagram-v2
     Success --> [*]
 ```
 
-**Note state:** `NEEDS_NOTE → NOTED` when I save a note. Imported, failed and info txns start as `NOT_REQUIRED`. I can still add a note to those.
+**Note state:** `NEEDS_NOTE → NOTED` when I save a note, and for an expense also its category (ADR-003b). Imported, failed and info txns start as `NOT_REQUIRED`. I can still add a note to those.
+
+**Schema versions:** 1 = 0.1.0. 2 = 0.2.0, adds `txn.category` (`Migrations.MIGRATION_1_2`). Each migration has a test in `data/.../db/MigrationTest`.
 
 ---
 
@@ -542,6 +556,9 @@ WHERE d.direction = 'DEBIT'
   AND d.status IN ('SUCCESS', 'PENDING')
   AND d.occurred_at >= :periodStart AND d.occurred_at < :periodEnd;
 ```
+
+### 10.3b Spend by category (`CategoryBreakdown`, pure)
+`TxnDao.observeExpenses(start, end)` returns the same rows as §10.3 (with their links). `CategoryBreakdown.of` groups them by `category` (null = Uncategorised), adds what each still counts for (`TxnWithLinks.countable`), and sorts biggest first, ties in category order. Percentages are whole numbers from `Money.asPercentOf`. The range comes from `spanOf(InsightsRange)` in `PeriodUtils`; the comparison range is `range.shift(-1)`, the same length just before.
 
 ### 10.4 Limit auto-fill (`LimitDeriver`, pure)
 ```

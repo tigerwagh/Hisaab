@@ -82,7 +82,22 @@ class PaymentFlowTest {
         assertThat(shown.title()).isEqualTo("₹250 paid to TEST SHOP")
         assertThat(shown.text()).isEqualTo("What was this for?")
         assertThat(shown.channelId).isEqualTo(NotificationChannels.PAYMENTS)
-        assertThat(shown.actions.map { it.title.toString() }).containsExactly("Add note", "Later").inOrder()
+        // An expense needs a category too, so its button opens the note sheet instead of a reply box (SPEC FR-K3).
+        assertThat(shown.actions.map { it.title.toString() }).containsExactly("Add details", "Later").inOrder()
+        assertThat(shown.actions.first().remoteInputs).isNull()
+        assertThat(shown.actions.first().actionIntent.isActivity).isTrue()
+    }
+
+    @Test
+    fun creditSms_received_keepsTheReplyBox() = runBlocking<Unit> {
+        val credit = receiveCredit(amount = 500, rrn = "000000000021")
+
+        val shown = notificationOf(credit)
+        assertThat(
+            shown.actions.map {
+                it.title.toString()
+            },
+        ).containsExactly("Add note", "↩ Money back", "Later").inOrder()
         assertThat(shown.actions.first().remoteInputs.single().choices.toList()).containsExactly("Chai")
     }
 
@@ -97,7 +112,7 @@ class PaymentFlowTest {
 
     @Test
     fun reply_typedNote_savesAndClosesPrompt() = runBlocking<Unit> {
-        val txn = receive(amount = 300, rrn = "000000000003")
+        val txn = receiveCredit(amount = 300, rrn = "000000000003")
         val action = notificationOf(txn).actions.first()
         val intent = Intent()
         RemoteInput.addResultsToIntent(
@@ -111,6 +126,27 @@ class PaymentFlowTest {
 
         waitUntil { txns.get(txn.id)?.note == "biryani" }
         waitUntil { active(txn) == null }
+    }
+
+    /** A reply box on an expense can only be from a notification posted before the update that added categories. */
+    @Test
+    fun oldReplyBox_onAnExpense_keepsTheNoteAndAsksForTheCategory() = runBlocking<Unit> {
+        val txn = receive(amount = 300, rrn = "000000000022")
+        val reply = Intent(context, NoteReplyReceiver::class.java)
+            .setAction(IntentKeys.ACTION_REPLY)
+            .putExtra(IntentKeys.EXTRA_TXN_ID, txn.id)
+        RemoteInput.addResultsToIntent(
+            arrayOf(RemoteInput.Builder(IntentKeys.EXTRA_NOTE).build()),
+            reply,
+            Bundle().apply { putCharSequence(IntentKeys.EXTRA_NOTE, "biryani") },
+        )
+
+        context.sendBroadcast(reply)
+        ShadowLooper.idleMainLooper()
+
+        waitUntil { txns.get(txn.id)?.note == "biryani" }
+        assertThat(txns.get(txn.id)?.needsNote).isTrue()
+        waitUntil { active(txn)?.actions?.first()?.title?.toString() == "Add details" }
     }
 
     @Test
@@ -146,6 +182,14 @@ class PaymentFlowTest {
 
     private suspend fun receive(amount: Long, rrn: String): Txn {
         val body = "Sent Rs.$amount.00\nFrom HDFC Bank A/C *0000\nTo TEST SHOP\nOn ${today()}\nRef $rrn"
+        ingest(IncomingSms("JD-HDFCBK-S", body, clock.now(), clock.now(), subId = 1, origin = SmsOrigin.LIVE))
+        return txns.all().single { it.rrn == rrn }
+    }
+
+    private suspend fun receiveCredit(amount: Long, rrn: String): Txn {
+        val on = clock.now().atZone(clock.zone()).format(DateTimeFormatter.ofPattern("dd-MM-yy"))
+        val body = "Money Received - INR $amount.00 in your HDFC Bank A/c xx0000 on $on " +
+            "by test@oksbi (UPI Ref No. $rrn)"
         ingest(IncomingSms("JD-HDFCBK-S", body, clock.now(), clock.now(), subId = 1, origin = SmsOrigin.LIVE))
         return txns.all().single { it.rrn == rrn }
     }

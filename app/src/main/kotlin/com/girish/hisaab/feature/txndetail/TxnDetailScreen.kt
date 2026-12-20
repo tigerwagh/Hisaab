@@ -82,11 +82,25 @@ private fun statusText(status: TxnStatus): String? = when (status) {
     TxnStatus.REVERSED -> stringResource(R.string.status_reversed)
 }
 
+/** The note, and for a debit its category. Both are changed in the note sheet (SPEC FR-K5). */
 @Composable
 private fun NoteRow(txn: Txn, onEdit: () -> Unit) {
+    val category = txn.category
+    val noteLabel = stringResource(R.string.note_label)
+    val hint = when {
+        category != null -> stringResource(R.string.category_and_note, noteLabel, stringResource(category.label))
+
+        txn.needsCategory -> stringResource(
+            R.string.category_and_note,
+            noteLabel,
+            stringResource(R.string.add_category),
+        )
+
+        else -> noteLabel
+    }
     SettingRow(
         title = txn.note ?: stringResource(R.string.note_question),
-        hint = stringResource(R.string.note_label),
+        hint = hint,
         onClick = onEdit,
     ) { AppIcon(R.drawable.ic_edit, stringResource(R.string.add_note), tint = HisaabTheme.colors.accent) }
     HorizontalDivider(color = HisaabTheme.colors.outline)

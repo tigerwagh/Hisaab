@@ -25,7 +25,10 @@ class ChangeTypeUseCase @Inject constructor(
 ) {
     suspend operator fun invoke(txnId: Long, type: DebitType): Outcome<Unit> = outcomeOf {
         val txn = txns.get(txnId)?.takeIf { it.isDebit } ?: fail(DomainError.NOT_FOUND)
-        val changed = txn.copy(debitType = type, updatedAt = clock.now())
+        if (txn.debitType == type) return@outcomeOf
+        val retyped = txn.copy(debitType = type, updatedAt = clock.now())
+        // Becoming an expense without a category asks for one; leaving expenses no longer needs it (SPEC FR-K2).
+        val changed = retyped.copy(noteStatus = retyped.detailsStatus)
         txns.update(changed)
         dispatcher.dispatch(changed, ChangeReason.EDITED)
     }

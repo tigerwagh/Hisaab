@@ -36,6 +36,7 @@ erDiagram
         string instrument_last4
         string rrn UK "nullable, unique per direction"
         string note
+        string category "debits only, nullable, schema 2"
         string note_status "NEEDS_NOTE, NOTED, NOT_REQUIRED"
         long offsets_txn_id FK "credits only"
         string source "SMS, HISTORY, RECONCILE, MANUAL"

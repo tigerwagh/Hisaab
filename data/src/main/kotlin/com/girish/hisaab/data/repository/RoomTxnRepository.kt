@@ -71,6 +71,9 @@ internal class RoomSpendRepository @Inject constructor(private val dao: TxnDao) 
 
     override fun observeCountableDebits(start: Instant, end: Instant): Flow<List<DatedAmount>> =
         dao.observeCountableDebits(start.toEpochMilli(), end.toEpochMilli()).map { rows -> rows.map { it.toDomain() } }
+
+    override fun observeExpenses(start: Instant, end: Instant): Flow<List<TxnWithLinks>> =
+        dao.observeExpenses(start.toEpochMilli(), end.toEpochMilli()).map { rows -> rows.map { it.toDomain() } }
 }
 
 internal class RoomTransactionRunner @Inject constructor(private val database: AppDatabase) : TransactionRunner {

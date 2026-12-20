@@ -1,6 +1,7 @@
 package com.girish.hisaab.domain.builders
 
 import com.girish.hisaab.domain.fakes.ist
+import com.girish.hisaab.domain.model.Category
 import com.girish.hisaab.domain.model.Channel
 import com.girish.hisaab.domain.model.CreditType
 import com.girish.hisaab.domain.model.DebitType
@@ -24,6 +25,7 @@ fun aDebit(
     vpa: String? = null,
     rrn: String? = null,
     note: String? = null,
+    category: Category? = null,
 ) = Txn(
     id = id,
     direction = Direction.DEBIT,
@@ -36,6 +38,7 @@ fun aDebit(
     payeeVpa = vpa,
     rrn = rrn,
     note = note,
+    category = category,
     noteStatus = if (note == null) NoteStatus.NEEDS_NOTE else NoteStatus.NOTED,
     createdAt = at,
 )

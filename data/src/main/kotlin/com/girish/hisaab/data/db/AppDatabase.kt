@@ -14,7 +14,7 @@ import com.girish.hisaab.data.db.entity.TxnEntity
 /** Every schema change needs a new version, a migration and a migration test (CODING-STANDARDS §12). */
 @Database(
     entities = [TxnEntity::class, RawSmsEntity::class, LimitSettingEntity::class, AlertLogEntity::class],
-    version = 1,
+    version = 2,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {

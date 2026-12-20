@@ -13,10 +13,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.girish.hisaab.R
+import com.girish.hisaab.domain.model.Category
 import com.girish.hisaab.domain.model.Direction
 import com.girish.hisaab.ui.components.AmountField
 import com.girish.hisaab.ui.components.AppCard
 import com.girish.hisaab.ui.components.AppTextField
+import com.girish.hisaab.ui.components.CategoryChips
 import com.girish.hisaab.ui.components.ChoiceChips
 import com.girish.hisaab.ui.components.ChoiceOption
 import com.girish.hisaab.ui.components.DateDialog
@@ -57,14 +59,27 @@ fun ManualEntryScreen(state: ManualEntryUiState, onAction: (ManualEntryAction) -
             onChange = { onAction(ManualEntryAction.ChangePayee(it)) },
             label = stringResource(R.string.manual_payee),
         )
-        AppTextField(
-            value = state.note,
-            onChange = { onAction(ManualEntryAction.ChangeNote(it)) },
-            label = stringResource(R.string.note_question),
-            error = state.noteError?.resolve(context),
-        )
+        NoteAndCategory(state, onAction)
         DateAndTime(state, onAction)
         PrimaryButton(stringResource(R.string.action_save), { onAction(ManualEntryAction.Save) })
+    }
+}
+
+@Composable
+private fun NoteAndCategory(state: ManualEntryUiState, onAction: (ManualEntryAction) -> Unit) {
+    val context = LocalContext.current
+    AppTextField(
+        value = state.note,
+        onChange = { onAction(ManualEntryAction.ChangeNote(it)) },
+        label = stringResource(R.string.note_question),
+        error = state.noteError?.resolve(context),
+    )
+    if (state.asksCategory) {
+        CategoryChips(
+            selected = state.category,
+            onSelect = { onAction(ManualEntryAction.PickCategory(it)) },
+            error = state.categoryError?.resolve(context),
+        )
     }
 }
 
@@ -99,5 +114,8 @@ private fun DateAndTime(state: ManualEntryUiState, onAction: (ManualEntryAction)
 @ScreenPreviews
 @Composable
 private fun ManualEntryScreenPreview() = HisaabTheme {
-    ManualEntryScreen(ManualEntryUiState(amount = "120", payee = "Auto", note = "station"), {})
+    ManualEntryScreen(
+        ManualEntryUiState(amount = "120", payee = "Auto", note = "station", category = Category.TRAVEL),
+        {},
+    )
 }

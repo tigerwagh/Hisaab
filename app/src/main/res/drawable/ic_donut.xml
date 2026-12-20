@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="960"
+    android:viewportHeight="960">
+  <!-- A ring cut into two slices: the Insights tab. -->
+  <path
+      android:fillColor="@android:color/white"
+      android:pathData="M530.1,123.5A360,360 0,1 1,123.5 530.1L242.3,513.4A240,240 0,1 0,513.4 242.3Z"/>
+  <path
+      android:fillColor="@android:color/white"
+      android:pathData="M123.5,429.9A360,360 0,0 1,429.9 123.5L446.6,242.3A240,240 0,0 0,242.3 446.6Z"/>
+</vector>

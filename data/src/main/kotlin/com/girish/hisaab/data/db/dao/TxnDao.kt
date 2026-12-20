@@ -62,6 +62,14 @@ interface TxnDao {
     @Query(COUNTABLE_DEBITS)
     fun observeCountableDebits(start: Long, end: Long): Flow<List<DatedAmountRow>>
 
+    /** The rows behind [observeCountableSpend], with their links: Insights splits them by category. */
+    @Query(
+        "$SELECT_WITH_LINKS WHERE t.direction = 'DEBIT' AND t.debit_type = 'EXPENSE' " +
+            "AND t.status IN ('SUCCESS', 'PENDING') AND t.occurred_at >= :start AND t.occurred_at < :end " +
+            "ORDER BY t.occurred_at DESC, t.id DESC",
+    )
+    fun observeExpenses(start: Long, end: Long): Flow<List<TxnWithLinksRow>>
+
     @Query("DELETE FROM txn WHERE id = :id")
     suspend fun deleteRow(id: Long)
 

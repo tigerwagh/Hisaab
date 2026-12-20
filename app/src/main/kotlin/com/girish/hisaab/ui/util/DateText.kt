@@ -24,6 +24,9 @@ fun fullDate(date: LocalDate): String = date.format(formatter("d MMM yyyy"))
 /** December */
 fun monthName(date: LocalDate): String = date.format(formatter("LLLL"))
 
+/** December 2026 */
+fun monthAndYear(date: LocalDate): String = date.format(formatter("LLLL yyyy"))
+
 /** 14:22 or 2:22 pm, following the phone's language */
 fun timeText(time: LocalTime): String = time.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
 

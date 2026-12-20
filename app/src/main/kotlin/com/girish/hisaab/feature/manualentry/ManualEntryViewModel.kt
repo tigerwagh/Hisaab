@@ -65,6 +65,8 @@ class ManualEntryViewModel @AssistedInject constructor(
                         amount = txn.amount.toPlainString(),
                         payee = txn.payeeName.orEmpty(),
                         note = txn.note.orEmpty(),
+                        category = txn.category,
+                        editsExpense = txn.needsCategory,
                     ).at(txn.occurredAt)
                 }
             }
@@ -77,6 +79,7 @@ class ManualEntryViewModel @AssistedInject constructor(
             is ManualEntryAction.ChangeAmount -> _uiState.update { it.copy(amount = action.text, error = null) }
             is ManualEntryAction.ChangePayee -> _uiState.update { it.copy(payee = action.text) }
             is ManualEntryAction.ChangeNote -> _uiState.update { it.copy(note = action.text, error = null) }
+            is ManualEntryAction.PickCategory -> _uiState.update { it.copy(category = action.category, error = null) }
             is ManualEntryAction.ChangeDate -> _uiState.update { it.copy(date = action.date) }
             is ManualEntryAction.ChangeTime -> _uiState.update { it.copy(time = action.time) }
             ManualEntryAction.Save -> save()
@@ -91,6 +94,7 @@ class ManualEntryViewModel @AssistedInject constructor(
             occurredAt = state.date.atTime(state.time).atZone(clock.zone()).toInstant(),
             payee = state.payee,
             note = state.note,
+            category = state.category.takeIf { state.asksCategory },
         )
         val result = when (mode) {
             is ManualEntryMode.New -> addManual(input)
@@ -105,7 +109,7 @@ class ManualEntryViewModel @AssistedInject constructor(
 
     private suspend fun showError(error: DomainError) {
         _uiState.update { it.copy(error = error) }
-        val isShownInForm = error == DomainError.INVALID_AMOUNT || error == DomainError.EMPTY_NOTE
+        val isShownInForm = error in FORM_ERRORS
         if (!isShownInForm) _effects.send(ManualEntryEffect.Failed(error.toUiText()))
     }
 
@@ -118,5 +122,9 @@ class ManualEntryViewModel @AssistedInject constructor(
     @AssistedFactory
     interface Factory {
         fun create(mode: ManualEntryMode): ManualEntryViewModel
+    }
+
+    private companion object {
+        val FORM_ERRORS = setOf(DomainError.INVALID_AMOUNT, DomainError.EMPTY_NOTE, DomainError.MISSING_CATEGORY)
     }
 }

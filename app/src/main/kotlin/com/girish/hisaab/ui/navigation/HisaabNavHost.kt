@@ -29,6 +29,7 @@ import com.girish.hisaab.feature.credits.CreditsRoute
 import com.girish.hisaab.feature.debits.DebitsRoute
 import com.girish.hisaab.feature.home.HomeNavigator
 import com.girish.hisaab.feature.home.HomeRoute
+import com.girish.hisaab.feature.insights.InsightsRoute
 import com.girish.hisaab.feature.limits.LimitsRoute
 import com.girish.hisaab.feature.needsnote.NeedsNoteNavigator
 import com.girish.hisaab.feature.needsnote.NeedsNoteRoute
@@ -43,11 +44,11 @@ data class TabBadges(val debits: Int = 0, val credits: Int = 0) {
     fun of(tab: Tab): Int = when (tab) {
         Tab.DEBITS -> debits
         Tab.CREDITS -> credits
-        Tab.HOME, Tab.LIMITS -> 0
+        Tab.HOME, Tab.INSIGHTS, Tab.LIMITS -> 0
     }
 }
 
-/** Everything after setup: the four tabs, the screens behind them and the sheets on top. */
+/** Everything after setup: the five tabs, the screens behind them and the sheets on top. */
 @Composable
 fun HisaabNavHost(badges: TabBadges, target: LaunchTarget?, onTargetHandled: () -> Unit) {
     val navController = rememberNavController()
@@ -82,6 +83,7 @@ private fun Screens(navController: NavHostController, sheets: SheetStack, paddin
         composable<CreditsDestination> {
             CreditsRoute({ sheets.push(Sheet.Detail(it)) }, { sheets.push(Sheet.AddManual(Direction.CREDIT)) })
         }
+        composable<InsightsDestination> { InsightsRoute({ sheets.push(Sheet.Detail(it)) }) }
         composable<LimitsDestination> { LimitsRoute() }
         composable<NeedsNoteDestination> { NeedsNoteRoute(NeedsNoteLinks(navController, sheets)) }
         composable<SettingsDestination> {

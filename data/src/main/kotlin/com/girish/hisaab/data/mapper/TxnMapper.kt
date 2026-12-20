@@ -3,6 +3,7 @@ package com.girish.hisaab.data.mapper
 import com.girish.hisaab.data.db.entity.DatedAmountRow
 import com.girish.hisaab.data.db.entity.TxnEntity
 import com.girish.hisaab.data.db.entity.TxnWithLinksRow
+import com.girish.hisaab.domain.model.Category
 import com.girish.hisaab.domain.model.Channel
 import com.girish.hisaab.domain.model.CreditType
 import com.girish.hisaab.domain.model.DebitType
@@ -31,6 +32,7 @@ internal fun Txn.toEntity() = TxnEntity(
     instrumentLast4 = instrumentLast4,
     rrn = rrn,
     note = note,
+    category = category?.name,
     noteStatus = noteStatus.name,
     offsetsTxnId = offsetsTxnId,
     source = source.name,
@@ -53,6 +55,7 @@ internal fun TxnEntity.toDomain() = Txn(
     instrumentLast4 = instrumentLast4,
     rrn = rrn,
     note = note,
+    category = category?.let(Category::valueOf),
     noteStatus = NoteStatus.valueOf(noteStatus),
     offsetsTxnId = offsetsTxnId,
     source = TxnSource.valueOf(source),

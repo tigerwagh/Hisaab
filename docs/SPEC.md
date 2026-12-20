@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft v0.2: your answers are applied. A few items are still open ([OPEN-QUESTIONS.md](OPEN-QUESTIONS.md) Part 2) |
+| **Status** | Draft v0.3: categories (§4.11) and Insights (§4.12) added in app version 0.2.0. A few items are still open ([OPEN-QUESTIONS.md](OPEN-QUESTIONS.md) Part 2) |
 | **Owner** | Girish (sole user, sole developer) |
 | **App** | **Hisaab** (हिसाब, "keeping account"). Launcher label `Hisaab`, package `com.girish.hisaab` `[P9]` |
 | **Platform** | Android 8.0+ (any brand), sideloaded, never published to the Play Store |
@@ -17,7 +17,7 @@ Requirement IDs (`FR-*`, `NFR-*`) are stable. Refer to them in commits, tests an
 
 I pay almost everything with Google Pay (UPI) and my HDFC debit and credit cards. I can't see where my money goes, and nothing stops me before I overspend. I'll **stop typing notes in GPay** `[B1]`. Instead, this app captures every transaction from HDFC's SMS and asks me *why* the moment it happens.
 
-**Phase 1 goal:** every debit and credit is captured within seconds, every one gets **a note from me** `[B5]`, and I'm warned **at 80% and 100%** of my daily, weekly and monthly limits `[D4]`. I'm also warned early when my monthly pace will break the limit `[D9]`.
+**Phase 1 goal:** every debit and credit is captured within seconds, every one gets **a note from me** `[B5]` (and every expense a **category**, FR-K), and I'm warned **at 80% and 100%** of my daily, weekly and monthly limits `[D4]`. I'm also warned early when my monthly pace will break the limit `[D9]`.
 
 ### 1.1 Phase 1 success criteria (measured after 30 days of real use)
 
@@ -35,7 +35,7 @@ I pay almost everything with Google Pay (UPI) and my HDFC debit and credit cards
 
 | Item | Why it's out | Planned for |
 |---|---|---|
-| Categories / grouping of transactions | `[C1][C5]` | Release 2 |
+| Automatic grouping, categories I define myself, per-category limits | `[C1][C5]`. A fixed list of categories I pick myself moved into 0.2.0 (§4.11, `[C6]`) | Release 2 |
 | Learning from my past notes | `[C3]` | Release 2 |
 | Cloud AI (Claude API) for anything | `[C4]` | Later |
 | Banks other than HDFC, payment apps other than GPay, UPI Lite | `[A2][A6]` | Only if needed |
@@ -56,7 +56,8 @@ I pay almost everything with Google Pay (UPI) and my HDFC debit and credit cards
 | **Credit type** | What a credit is: `INCOME` (default), `REFUND` (from a merchant), `MONEY_BACK` (a person paying me back), `REVERSAL` (bank returning a failed debit), `SELF_TRANSFER`. |
 | **Offset** | A `REFUND`, `MONEY_BACK` or `REVERSAL` credit **linked** to the debit it gives money back for. Offsets reduce what counts toward limits `[E2]`. |
 | **Note** | My free-text answer to "What was this for?". **Every** debit and credit needs one `[B5][B6]`. |
-| **Needs note** | A debit or credit I haven't written a note for yet. |
+| **Category** | What an expense was spent on, from a fixed list I pick from: Food · Drinks · Travel · Groceries · Shopping · Rent · Entertainment · Others (FR-K1). |
+| **Needs note** | A debit or credit still missing a detail: its note, or for an expense its category. Shown as *Needs details*. |
 | **Countable spend** | The total that limits compare against: `EXPENSE` debits with status `SUCCESS` or `PENDING`, minus their linked offsets (§6). |
 | **Limit** | A spend ceiling for a **day**, a **week** (Monday–Sunday `[D3]`) or a **calendar month**. |
 | **Limit mode** | `MANUAL` (I typed it), `AUTO` (worked out from the next-shorter limit, FR-L3), `OFF` (I turned it off), `OPEN` (not set, nothing to work it out from). |
@@ -127,15 +128,15 @@ I pay almost everything with Google Pay (UPI) and my HDFC debit and credit cards
 | ID | Requirement |
 |---|---|
 | FR-N1 | **Every transaction SMS gives a notification** `[D8]`, within ≤ 3 s. |
-| FR-N2 | **Debit prompt** (M1, M3, M4, M5, M7, M11): "**₹250 paid to SWIGGY** · What was this for?" Buttons: **✏️ Add note** · **Later**. `[B2]` |
+| FR-N2 | **Debit prompt** (M1, M3, M4, M5, M7, M11): "**₹250 paid to SWIGGY** · What was this for?" Buttons: **✏️ Add details** · **Later** `[B2][C6]`. *Add details* (and tapping the notification) opens the note sheet straight away, because an expense needs a category too (FR-K3). A debit that isn't an expense keeps **✏️ Add note** with the reply box (FR-N5). |
 | FR-N3 | **Credit prompt** (M2, M6, M12) `[B6]`: "**₹500 received from RAHUL S** · What was this for?" Buttons: **✏️ Add note** · **↩ Money back** · **Later**. If a refund was auto-linked (FR-O3), the second button is **Change link** and the text says "Refund · linked to ₹480 on 3 Dec". |
 | FR-N4 | **Info notification** (M8, M9, M10) needs no note: "Payment of ₹300 to X **failed** · not counted", or "₹300 **returned** · failed payment to X on 3 Dec reversed". Their note is filled in automatically. |
-| FR-N5 | **✏️ Add note** opens a reply box inside the notification (no app opening). Up to **3 quick-note chips** I set up myself in Settings (for example "Chai", "Lunch", "Petrol") appear above the keyboard. They're my own shortcuts, not learned `[C3]`. |
+| FR-N5 | **✏️ Add note** (credits, and debits that aren't expenses) opens a reply box inside the notification (no app opening). Up to **3 quick-note chips** I set up myself in Settings (for example "Chai", "Lunch", "Petrol") appear above the keyboard. They're my own shortcuts, not learned `[C3]`. |
 | FR-N6 | Sending a note saves it, changes the notification to "Saved ✓" for 2 s, then removes it. An empty reply is ignored. |
 | FR-N7 | **Over-limit line** `[D5]`: while any limit is at or past 100% in the current period, every debit prompt shows "⚠ ₹350 over weekly limit". If several limits are exceeded, show the biggest overshoot. |
 | FR-N8 | **Lock screen:** redacted `[B4]`: "New payment · unlock to add a note". Full text only after unlocking. |
 | FR-N9 | **Bursts:** if more than 3 notifications would appear within 60 s (phone was off, SMS arrive together), show **one** group: "5 new transactions · add notes". Each child notification can still be replied to. |
-| FR-N10 | A debit or credit stays in **Needs note** until it has a note. "Later" only removes the notification for now. |
+| FR-N10 | A debit or credit stays in **Needs details** until it has a note, and an expense until it also has a category (FR-K2). "Later" only removes the notification for now. |
 
 ### 4.5 Reminders for unanswered transactions `[B3]`
 
@@ -214,7 +215,7 @@ I pay almost everything with Google Pay (UPI) and my HDFC debit and credit cards
 | ID | Screen | Requirement |
 |---|---|---|
 | FR-U1 | **Home** | The hero shows the monthly limit (or the longest limit that's set): spend, limit, %, progress bar, pace line. Then two small cards (Today, This week), a **Needs note** banner (only when > 0), and the 5 most recent txns. |
-| FR-U2 | **Needs note** | All debits and credits without a note, plus "Couldn't read" items, oldest first. Tap to write a note in a bottom sheet. Swipe through them one by one. |
+| FR-U2 | **Needs details** | All debits and credits missing a note or (for expenses) a category, plus "Couldn't read" items, oldest first. Tap to write a note in a bottom sheet. Swipe through them one by one. |
 | FR-U3 | **Debits** | List grouped by day (each day shows its total). Filters: All · Needs note · UPI · Debit card · Credit card · ATM. Search by note or payee. **+** for manual entry. |
 | FR-U4 | **Credits** `[B6]` | A separate list in the same layout. Type chip per row: Income · Refund · Money back · Reversal. Linked credits show what they're linked to. |
 | FR-U5 | **Transaction detail** | Bottom sheet: amount, payee, time, channel, card or account last 4, RRN, **note (editable)**, **type (editable)**, links (credit → its debit; debit → money back received and the net amount), original SMS (collapsed), delete (manual entries only). |
@@ -223,6 +224,28 @@ I pay almost everything with Google Pay (UPI) and my HDFC debit and credit cards
 | FR-U8 | **Phone setup (health check)** | Green or red items: SMS permission, notification permission, battery restriction removed, brand-specific auto-start (where it exists), bank SIM present, last HDFC SMS processed. Each red item has a **Fix** button that opens the right system screen. |
 | FR-U9 | **First-run setup** | See flow F1. |
 | FR-U10 | **App lock** | Optional fingerprint or device lock when opening the app `[G3]`. Off by default. |
+| FR-U11 | **Insights** | Spend by category for a day, week, month or picked dates. See §4.12. |
+
+### 4.11 Categories `[C6]`
+
+| ID | Requirement |
+|---|---|
+| FR-K1 | A fixed list, in this order: **Food · Drinks · Travel · Groceries · Shopping · Rent · Entertainment · Others**. Each has its own colour, used in every chart and list. Stored by name. |
+| FR-K2 | An **expense** (debit of type `EXPENSE`) is only done when it has **both a note and a category**. Credits and other debit types need a note only, and never keep a category. Save stays disabled until everything needed is filled in, and the use case refuses a missing category (`MISSING_CATEGORY`). |
+| FR-K3 | The category picker sits **directly below the note** in the note sheet and in manual entry: all categories as chips, visible without scrolling, one tap to pick. A notification can't show a picker, so expense prompts open the note sheet (FR-N2). |
+| FR-K4 | **Payments from before 0.2.0** keep their note and stay done, with no category. They show as **Uncategorised** in Insights and ask for a category only when I edit them, or change their type back to expense. Nothing reminds me about them. |
+| FR-K5 | Lists show "Food · biryani". A row still missing something shows *Add details*, *Add note* or *Add category*. The detail sheet shows the category next to the note; tapping it opens the note sheet. CSV/JSON export has a `category` column. |
+| FR-K6 | Changing an expense to self-transfer, investment or card bill no longer needs a category. Changing a debit to expense without a category puts it back in *Needs details*. A reply from an older notification's reply box on an expense saves the note and keeps asking for the category. |
+
+### 4.12 Insights `[C6]`
+
+| ID | Requirement |
+|---|---|
+| FR-I1 | A 5th tab, **Insights**, between Credits and Limits. It opens on the current month. |
+| FR-I2 | Range filter: **Daily · Weekly · Monthly · Custom** (a date-range picker, up to today). ‹ › step to the period before or after; › is off when the range includes today. A custom range steps by its own length. |
+| FR-I3 | A **donut** (each category's share, biggest first from the top, with the total in the middle) and **bars** for every category (amount, number of payments, percentage). Tapping a slice or a row picks that category: the others fade, the middle shows its amount and share, and the payment list below shows only its payments. Tapping again shows everything. |
+| FR-I4 | Totals use the same countable spend as Home and Limits (§6): expenses that went through, minus money that came back. So the categories always add up to the Home total for the same period. Nothing is stored; it's calculated each time. |
+| FR-I5 | The total card compares with the same length of time just before: "↑ ₹1,200 more than the month before". Tapping a payment opens its detail sheet, where I can set a missing category. |
 
 ---
 
@@ -239,11 +262,14 @@ I pay almost everything with Google Pay (UPI) and my HDFC debit and credit cards
 8. **Quick notes:** optionally add up to 3 (e.g. Chai · Lunch · Petrol).
 9. Home.
 
-### F2. Pay with GPay and add a note from the notification (the main flow)
+### F2. Pay with GPay and add a note and category from the notification (the main flow)
 1. I pay ₹250 to Swiggy in GPay, **without typing a note in GPay**.
 2. HDFC's SMS arrives. Within seconds: **"₹250 paid to SWIGGY · What was this for?"**
-3. I tap **✏️ Add note**, type "biryani" (or tap a quick-note chip) and send.
-4. "Saved ✓". The notification disappears. **I never opened the app.**
+3. I tap **✏️ Add details**. The note sheet opens over whatever I was doing, with the keyboard up.
+4. I type "biryani" (or tap a quick-note chip), tap **Food**, and tap **Save**. Save stays off until both are there.
+5. A haptic tick, the sheet closes, and the notification disappears.
+
+A credit still works without opening the app: **✏️ Add note** replies from the notification, as before.
 
 ### F3. I ignore the prompt and get reminded
 1. I tap *Later*, or ignore the notification.
@@ -283,8 +309,14 @@ I pay almost everything with Google Pay (UPI) and my HDFC debit and credit cards
 2. They push **last week** over its limit → **"Late payments pushed last week over its limit: ₹2,300 / ₹2,000."**
 
 ### F11. Manual entry (cash)
-1. Debits → **+** → amount, payee (optional), **note (required)**. The date defaults to now.
+1. Debits → **+** → amount, payee (optional), **note (required)**, **category (required for a debit)**. The date defaults to now.
 2. Saved. Limits are checked exactly as for SMS txns.
+
+### F12. See where my money went (Insights)
+1. I open **Insights**. It shows this month: "Spent ₹18,010 · ↑ ₹1,510 more than the month before", a donut, and a bar per category.
+2. I tap **Food** (on the donut or its bar). The other categories fade; the middle shows "Food ₹2,400 · 13%"; the list below shows only Food payments.
+3. I switch to **Weekly** and tap ‹ to see last week, or **Custom** to pick 1–15 Dec.
+4. An old payment shows as **Uncategorised**. I tap it in the list and give it a category from its detail sheet.
 
 ---
 
@@ -366,7 +398,7 @@ I pay almost everything with Google Pay (UPI) and my HDFC debit and credit cards
 - **Theme:** follows the system's light/dark mode. Dynamic (wallpaper) colour is **off**, so the look stays the same on every brand.
 
 ### 8.3 Navigation
-Bottom bar with 4 tabs: **Home · Debits · Credits · Limits**. Debits and Credits show a small badge with the number needing a note. **Settings** is the gear at the top right of Home. *Needs note* opens from the Home banner or the badge.
+Bottom bar with 5 tabs: **Home · Debits · Credits · Insights · Limits**. Debits and Credits show a small badge with the number needing details. **Settings** is the gear at the top right of Home. *Needs note* opens from the Home banner or the badge.
 
 ### 8.4 Wireframes
 
@@ -386,15 +418,15 @@ Bottom bar with 4 tabs: **Home · Debits · Credits · Limits**. Debits and Cred
 │ └────────────────┘ └──────────────┘│
 │                                    │
 │ ┌──────────────────────────────── ┐│
-│ │ ● 3 transactions need a note  → ││  ← accent tint, only if > 0
+│ │ ● 3 transactions need details → ││  ← accent tint, only if > 0
 │ └──────────────────────────────── ┘│
 │                                    │
 │ Recent                             │
-│ SWIGGY            biryani    ₹300  │
+│ SWIGGY       Food · biryani  ₹300  │
 │ RAHUL S           dinner   +₹500   │  ← green
-│ HDFC CC · AMAZON  Add note ›  ₹1,299│  ← accent pill
+│ HDFC CC · AMAZON Add details › ₹1,299│ ← accent pill
 │                                    │
-│  Home   Debits•2   Credits   Limits│
+│ Home Debits•2 Credits Insights Limits│
 └────────────────────────────────────┘
 ```
 
@@ -427,9 +459,40 @@ Bottom bar with 4 tabs: **Home · Debits · Credits · Limits**. Debits and Cred
 │ │ phone case_                    │ │
 │ └────────────────────────────────┘ │
 │ [Chai] [Lunch] [Petrol]            │
+│ Spent on                           │  ← expenses only (FR-K3)
+│ [●Food] [●Drinks] [●Travel]        │
+│ [●Groceries] [●Shopping] [●Rent]   │
+│ [●Entertainment] [●Others]         │
 │                                    │
-│ [        Save note        ] (accent)│
+│ [          Save           ] (accent)│  ← off until note + category
 │ Skip to next ›                     │
+└────────────────────────────────────┘
+```
+
+**Insights**
+```
+┌────────────────────────────────────┐
+│ Insights                           │
+│ [Daily] [Weekly] [Monthly] [Custom]│
+│ ‹         December 2026          › │
+│ ┌────────────────────────────────┐ │
+│ │ Spent                          │ │
+│ │ ₹18,010                        │ │
+│ │ ↑ ₹1,510 more than the month…  │ │
+│ └────────────────────────────────┘ │
+│            ╭──────╮                │
+│          ╭─╯ Spent ╰─╮             │  ← donut, biggest slice first,
+│          │  ₹18,010  │             │    tap a slice to pick it
+│          ╰─╮       ╭─╯             │
+│            ╰──────╯                │
+│ By category                        │
+│ ● Rent           1 payment ₹12,000 │
+│ ██████████████████████████   66%   │
+│ ● Food          2 payments ₹2,400  │
+│ █████                        13%   │
+│ ● Uncategorised  1 payment   ₹700  │
+│ Payments                           │
+│ LANDLORD   Rent · December rent …  │
 └────────────────────────────────────┘
 ```
 
@@ -455,14 +518,15 @@ Bottom bar with 4 tabs: **Home · Debits · Credits · Limits**. Debits and Cred
 
 | Kind | Channel | Title | Text | Buttons |
 |---|---|---|---|---|
-| Debit prompt | Payments (high) | ₹250 paid to SWIGGY | What was this for? · ⚠ ₹50 over weekly limit | ✏️ Add note · Later |
+| Debit prompt (expense) | Payments (high) | ₹250 paid to SWIGGY | What was this for? · ⚠ ₹50 over weekly limit | ✏️ Add details (opens the note sheet) · Later |
+| Debit prompt (not an expense) | Payments (high) | ₹10,000 paid to SELF | What was this for? | ✏️ Add note · Later |
 | Credit prompt | Payments (high) | ₹500 received from RAHUL S | What was this for? | ✏️ Add note · ↩ Money back · Later |
 | Refund (auto-linked) | Payments (high) | ₹480 refund from SWIGGY | Linked to your payment on 3 Dec | ✏️ Add note · Change link · Later |
 | Info | Transaction info (default) | Payment failed · ₹300 to X | Not counted | — |
 | Limit warning | Limit alerts (high) | 80% of weekly limit | ₹1,650 of ₹2,000 · ₹350 left | Open |
 | Limit breach | Limit alerts (high) | Weekly limit crossed | ₹2,050 of ₹2,000 (+₹50) | Open |
 | Pace | Spending pace (default) | Monthly limit at risk | At ~₹320/day you'll cross ₹8,000 around 22 Dec | Open |
-| Reminder | Reminders (default) | 3 transactions need a note | (expandable list) | each child: ✏️ Add note |
+| Reminder | Reminders (default) | 3 transactions need details | (expandable list) | each child: as its prompt |
 | Lock screen | — | New transaction | Unlock to add a note | — |
 
 Every channel uses the phone's own sound and vibration settings `[D7]`. I can change each channel separately in Android settings.
@@ -498,7 +562,8 @@ Content descriptions on every icon. Text sizes scale with the system font settin
 
 ## 10. Phase 1 definition of done
 
-- [ ] Flows F1–F11 work end-to-end on my own phone.
+- [ ] Flows F1–F12 work end-to-end on my own phone.
+- [ ] After installing 0.2.0 over 0.1.0, every earlier transaction and note is still there (migration 1 → 2).
 - [ ] The HDFC parser handles M1–M13 with ≥ 3 real (anonymised) samples each.
 - [ ] 7 days of real use: **zero** missed HDFC txns compared with the HDFC statement; zero duplicates.
 - [ ] Battery stats show < 1% per day over those 7 days.

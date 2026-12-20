@@ -2,12 +2,13 @@ package com.girish.hisaab.feature.note
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.girish.hisaab.domain.model.DomainError
 import com.girish.hisaab.domain.model.Outcome
 import com.girish.hisaab.domain.model.Txn
 import com.girish.hisaab.domain.usecase.ObserveNeedsNoteUseCase
 import com.girish.hisaab.domain.usecase.ObserveSettingsUseCase
 import com.girish.hisaab.domain.usecase.ObserveTxnDetailUseCase
-import com.girish.hisaab.domain.usecase.SaveNoteUseCase
+import com.girish.hisaab.domain.usecase.SaveDetailsUseCase
 import com.girish.hisaab.ui.util.toUiText
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -22,7 +23,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** Writes one note, or with [oneByOne] walks through everything that needs one (SPEC FR-U2). */
+/** Writes one note and category, or with [oneByOne] walks through everything that needs them (SPEC FR-U2, FR-K2). */
 @HiltViewModel(assistedFactory = NoteViewModel.Factory::class)
 class NoteViewModel @AssistedInject constructor(
     @Assisted private val firstTxnId: Long,
@@ -30,7 +31,7 @@ class NoteViewModel @AssistedInject constructor(
     private val observeDetail: ObserveTxnDetailUseCase,
     private val observeNeedsNote: ObserveNeedsNoteUseCase,
     private val observeSettings: ObserveSettingsUseCase,
-    private val saveNote: SaveNoteUseCase,
+    private val saveDetails: SaveDetailsUseCase,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(NoteUiState())
     val uiState: StateFlow<NoteUiState> = _uiState.asStateFlow()
@@ -49,15 +50,23 @@ class NoteViewModel @AssistedInject constructor(
     fun onAction(action: NoteAction) {
         when (action) {
             is NoteAction.ChangeText -> _uiState.update { it.copy(text = action.text, error = null) }
+            is NoteAction.PickCategory -> _uiState.update { it.copy(category = action.category, categoryError = null) }
             NoteAction.Save -> save()
             NoteAction.Skip -> viewModelScope.launch { showNext() }
         }
     }
 
     private fun save() = viewModelScope.launch {
-        val txn = _uiState.value.txn ?: return@launch
-        when (val result = saveNote(txn.id, _uiState.value.text)) {
-            is Outcome.Err -> _uiState.update { it.copy(error = result.error.toUiText()) }
+        val state = _uiState.value
+        val txn = state.txn ?: return@launch
+        when (val result = saveDetails(txn.id, state.text, state.category)) {
+            is Outcome.Err -> _uiState.update {
+                if (result.error == DomainError.MISSING_CATEGORY) {
+                    it.copy(categoryError = result.error.toUiText())
+                } else {
+                    it.copy(error = result.error.toUiText())
+                }
+            }
 
             is Outcome.Ok -> {
                 _effects.send(NoteEffect.Saved)
@@ -75,7 +84,7 @@ class NoteViewModel @AssistedInject constructor(
         seen += txn.id
         val quickNotes = observeSettings().first().quickNotes
         val hasNext = oneByOne && remaining().isNotEmpty()
-        _uiState.value = NoteUiState(txn, txn.note.orEmpty(), quickNotes, hasNext)
+        _uiState.value = NoteUiState(txn, txn.note.orEmpty(), txn.category, quickNotes, hasNext)
     }
 
     private suspend fun remaining(): List<Txn> = observeNeedsNote().first().txns.filter { it.id !in seen }

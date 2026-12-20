@@ -64,9 +64,15 @@ fun AppIcon(
 }
 
 @Composable
-fun AppIconButton(@DrawableRes icon: Int, description: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    IconButton(onClick = onClick, modifier = modifier.size(MIN_TOUCH)) {
-        AppIcon(icon, description, tint = HisaabTheme.colors.textPrimary)
+fun AppIconButton(
+    @DrawableRes icon: Int,
+    description: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    IconButton(onClick = onClick, modifier = modifier.size(MIN_TOUCH), enabled = enabled) {
+        AppIcon(icon, description, tint = if (enabled) HisaabTheme.colors.textPrimary else HisaabTheme.colors.outline)
     }
 }
 

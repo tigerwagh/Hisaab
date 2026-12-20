@@ -14,6 +14,8 @@ import kotlinx.serialization.Serializable
 
 @Serializable data object LimitsDestination
 
+@Serializable data object InsightsDestination
+
 @Serializable data object NeedsNoteDestination
 
 @Serializable data object SettingsDestination
@@ -25,6 +27,7 @@ enum class Tab(val destination: Any, @param:StringRes val label: Int, @param:Dra
     HOME(HomeDestination, R.string.tab_home, R.drawable.ic_home),
     DEBITS(DebitsDestination, R.string.tab_debits, R.drawable.ic_receipt_long),
     CREDITS(CreditsDestination, R.string.tab_credits, R.drawable.ic_south_west),
+    INSIGHTS(InsightsDestination, R.string.tab_insights, R.drawable.ic_donut),
     LIMITS(LimitsDestination, R.string.tab_limits, R.drawable.ic_speed),
 }
 

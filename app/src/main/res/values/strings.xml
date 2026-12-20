@@ -50,7 +50,7 @@
     <string name="channel_name_pace">Spending pace</string>
     <string name="channel_desc_pace">When this month is heading over the limit</string>
     <string name="channel_name_reminders">Reminders</string>
-    <string name="channel_desc_reminders">Transactions that still need a note</string>
+    <string name="channel_desc_reminders">Transactions that still need a note or category</string>
 
     <!-- Notifications -->
     <string name="notify_debit_title">%1$s paid to %2$s</string>
@@ -87,8 +87,8 @@
     </plurals>
     <string name="notify_burst_text">Add notes</string>
     <plurals name="notify_reminder_title">
-        <item quantity="one">%1$d transaction needs a note</item>
-        <item quantity="other">%1$d transactions need a note</item>
+        <item quantity="one">%1$d transaction needs details</item>
+        <item quantity="other">%1$d transactions need details</item>
     </plurals>
     <string name="notify_limit_crossed">%1$s limit crossed</string>
     <string name="notify_limit_crossed_text">%1$s of %2$s (+%3$s)</string>
@@ -105,6 +105,7 @@
     <string name="tab_debits">Debits</string>
     <string name="tab_credits">Credits</string>
     <string name="tab_limits">Limits</string>
+    <string name="tab_insights">Insights</string>
 
     <!-- Home -->
     <string name="home_of_limit_month">of %1$s this month · %2$d%%</string>
@@ -118,8 +119,8 @@
     <string name="home_card_no_limit">No limit</string>
     <string name="home_recent">Recent</string>
     <plurals name="home_needs_note">
-        <item quantity="one">%1$d transaction needs a note</item>
-        <item quantity="other">%1$d transactions need a note</item>
+        <item quantity="one">%1$d transaction needs details</item>
+        <item quantity="other">%1$d transactions need details</item>
     </plurals>
     <string name="home_health">Capture may be blocked</string>
     <string name="home_settings">Settings</string>
@@ -142,13 +143,58 @@
     <string name="row_not_counted">Not counted</string>
 
     <!-- Needs note -->
-    <string name="needs_note_title">Needs note</string>
+    <string name="needs_note_title">Needs details</string>
     <string name="needs_note_empty">All caught up</string>
     <string name="needs_note_start">Write them one by one</string>
     <string name="needs_note_unreadable">Couldn\'t read</string>
-    <string name="note_save">Save note</string>
+    <string name="note_save">Save</string>
     <string name="note_next">Skip to next</string>
     <string name="note_label">Note</string>
+
+    <!-- Categories (SPEC FR-K1) -->
+    <string name="add_details">Add details</string>
+    <string name="add_category">Add category</string>
+    <string name="category_label">Category</string>
+    <string name="category_question">Spent on</string>
+    <string name="category_food">Food</string>
+    <string name="category_drinks">Drinks</string>
+    <string name="category_travel">Travel</string>
+    <string name="category_groceries">Groceries</string>
+    <string name="category_shopping">Shopping</string>
+    <string name="category_rent">Rent</string>
+    <string name="category_entertainment">Entertainment</string>
+    <string name="category_others">Others</string>
+    <string name="category_none">Uncategorised</string>
+    <string name="category_and_note">%1$s · %2$s</string>
+
+    <!-- Insights (SPEC FR-I) -->
+    <string name="insights_title">Insights</string>
+    <string name="insights_custom">Custom</string>
+    <string name="insights_earlier">Earlier</string>
+    <string name="insights_later">Later</string>
+    <string name="insights_pick_dates">Pick dates</string>
+    <string name="insights_spent">Spent</string>
+    <string name="insights_by_category">By category</string>
+    <string name="insights_payments">Payments</string>
+    <string name="insights_payments_in">%1$s payments</string>
+    <string name="insights_show_all">Show all</string>
+    <string name="insights_empty">Nothing spent in this period</string>
+    <string name="insights_chart">Spending by category</string>
+    <string name="insights_share">%1$d%%</string>
+    <string name="insights_slice">%1$s, %2$s, %3$d percent</string>
+    <string name="insights_uncategorised_hint">Open a payment to give it a category</string>
+    <string name="insights_range_days">%1$s – %2$s</string>
+    <string name="insights_previous_day">the day before</string>
+    <string name="insights_previous_week">the week before</string>
+    <string name="insights_previous_month">the month before</string>
+    <string name="insights_previous_days">the %1$d days before</string>
+    <string name="insights_change_up">↑ %1$s more than %2$s</string>
+    <string name="insights_change_down">↓ %1$s less than %2$s</string>
+    <string name="insights_change_same">Same as %1$s</string>
+    <plurals name="insights_count">
+        <item quantity="one">%1$d payment</item>
+        <item quantity="other">%1$d payments</item>
+    </plurals>
 
     <!-- Detail -->
     <string name="detail_upi_id">UPI ID</string>
@@ -307,6 +353,7 @@
 
     <!-- Errors -->
     <string name="error_empty_note">Write a few words first</string>
+    <string name="error_missing_category">Pick a category too</string>
     <string name="error_invalid_amount">Enter an amount above ₹0</string>
     <string name="error_not_found">That transaction no longer exists</string>
     <string name="error_not_allowed">That isn\'t possible for this transaction</string>

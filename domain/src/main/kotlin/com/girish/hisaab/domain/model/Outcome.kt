@@ -9,7 +9,7 @@ sealed interface Outcome<out T> {
     data class Err(val error: DomainError) : Outcome<Nothing>
 }
 
-enum class DomainError { EMPTY_NOTE, INVALID_AMOUNT, NOT_FOUND, NOT_ALLOWED, NO_PERMISSION, STORAGE }
+enum class DomainError { EMPTY_NOTE, MISSING_CATEGORY, INVALID_AMOUNT, NOT_FOUND, NOT_ALLOWED, NO_PERMISSION, STORAGE }
 
 /** Thrown inside [outcomeOf] blocks to stop early with a known error. */
 class DomainException(val error: DomainError) : Exception(error.name)

@@ -11,9 +11,11 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.girish.hisaab.R
+import com.girish.hisaab.domain.model.Category
 import com.girish.hisaab.domain.model.Txn
 import com.girish.hisaab.ui.components.AmountText
 import com.girish.hisaab.ui.components.AppTextField
+import com.girish.hisaab.ui.components.CategoryChips
 import com.girish.hisaab.ui.components.ChoiceChips
 import com.girish.hisaab.ui.components.ChoiceOption
 import com.girish.hisaab.ui.components.PrimaryButton
@@ -49,7 +51,14 @@ fun NoteScreen(state: NoteUiState, onAction: (NoteAction) -> Unit, modifier: Mod
                 onSelect = { onAction(NoteAction.ChangeText(it)) },
             )
         }
-        PrimaryButton(stringResource(R.string.note_save), { onAction(NoteAction.Save) })
+        if (state.asksCategory) {
+            CategoryChips(
+                selected = state.category,
+                onSelect = { onAction(NoteAction.PickCategory(it)) },
+                error = state.categoryError?.resolve(LocalContext.current),
+            )
+        }
+        PrimaryButton(stringResource(R.string.note_save), { onAction(NoteAction.Save) }, enabled = state.canSave)
         if (state.hasNext) QuietButton(stringResource(R.string.note_next), { onAction(NoteAction.Skip) })
     }
 }
@@ -87,5 +96,14 @@ private fun Modifier.onSwipeLeft(enabled: Boolean, onSwipe: () -> Unit): Modifie
 @ScreenPreviews
 @Composable
 private fun NoteScreenPreview() = HisaabTheme {
-    NoteScreen(NoteUiState(PreviewData.needsNote.txn, "phone case", listOf("Chai", "Lunch"), hasNext = true), {})
+    NoteScreen(
+        NoteUiState(
+            PreviewData.needsNote.txn,
+            "phone case",
+            Category.SHOPPING,
+            listOf("Chai", "Lunch"),
+            hasNext = true,
+        ),
+        {},
+    )
 }

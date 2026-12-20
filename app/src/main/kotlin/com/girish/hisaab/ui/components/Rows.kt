@@ -68,12 +68,23 @@ fun TxnRow(item: TxnWithLinks, onClick: () -> Unit, modifier: Modifier = Modifie
     }
 }
 
+/** "Food · biryani", or what is still missing (SPEC FR-K5). */
 @Composable
 private fun NoteLine(txn: Txn) {
     val note = txn.note
+    val category = txn.category
     when {
-        txn.needsNote ->
-            Text(stringResource(R.string.add_note), color = HisaabTheme.colors.accent, style = HisaabTheme.type.label)
+        txn.needsNote -> {
+            val missing = when {
+                note == null && txn.needsCategory -> R.string.add_details
+                note == null -> R.string.add_note
+                else -> R.string.add_category
+            }
+            Text(stringResource(missing), color = HisaabTheme.colors.accent, style = HisaabTheme.type.label)
+        }
+
+        note != null && category != null ->
+            SecondaryText(stringResource(R.string.category_and_note, stringResource(category.label), note))
 
         note != null -> SecondaryText(note)
     }

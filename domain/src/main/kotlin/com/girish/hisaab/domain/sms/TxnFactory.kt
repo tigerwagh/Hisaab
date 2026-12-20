@@ -64,6 +64,7 @@ object TxnFactory {
             direction = parsed.direction,
             debitType = parsed.debitType,
             creditType = parsed.creditType,
+            category = null,
             offsetsTxnId = null,
             channel = parsed.channel,
             amount = parsed.amount,

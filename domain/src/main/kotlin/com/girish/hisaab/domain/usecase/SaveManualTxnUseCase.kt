@@ -2,6 +2,7 @@ package com.girish.hisaab.domain.usecase
 
 import com.girish.hisaab.domain.handler.ChangeReason
 import com.girish.hisaab.domain.handler.TxnChangeDispatcher
+import com.girish.hisaab.domain.model.Category
 import com.girish.hisaab.domain.model.Channel
 import com.girish.hisaab.domain.model.CreditType
 import com.girish.hisaab.domain.model.DebitType
@@ -29,6 +30,8 @@ data class ManualTxn(
     val occurredAt: Instant,
     val payee: String,
     val note: String,
+    /** Required for a new debit, which is always an expense (SPEC FR-K2). Ignored for credits. */
+    val category: Category? = null,
 )
 
 /** Enters a transaction by hand: cash, something missed, or an SMS the app couldn't read (SPEC FR-C4, FR-P4). */
@@ -43,6 +46,7 @@ class AddManualTxnUseCase @Inject constructor(
         val amount = input.amount?.takeIf { it.isPositive } ?: fail(DomainError.INVALID_AMOUNT)
         val note = input.note.trim().ifEmpty { fail(DomainError.EMPTY_NOTE) }
         val isDebit = input.direction == Direction.DEBIT
+        val category = if (isDebit) input.category ?: fail(DomainError.MISSING_CATEGORY) else null
         val txn = Txn(
             direction = input.direction,
             channel = Channel.OTHER,
@@ -52,6 +56,7 @@ class AddManualTxnUseCase @Inject constructor(
             occurredAt = input.occurredAt,
             payeeName = cleanPayee(input.payee),
             note = note,
+            category = category,
             noteStatus = NoteStatus.NOTED,
             source = TxnSource.MANUAL,
             edited = true,
@@ -79,15 +84,19 @@ class EditTxnUseCase @Inject constructor(
     suspend operator fun invoke(txnId: Long, input: ManualTxn): Outcome<Unit> = outcomeOf {
         val txn = txns.get(txnId) ?: fail(DomainError.NOT_FOUND)
         val note = input.note.trim()
-        val changed = txn.copy(
+        val category = if (txn.isDebit) input.category ?: txn.category else null
+        // The form shows the categories for an expense, so an edit can't leave a counted one without (SPEC FR-K2).
+        if (txn.isCountable && category == null) fail(DomainError.MISSING_CATEGORY)
+        val edited = txn.copy(
             amount = input.amount?.takeIf { it.isPositive } ?: fail(DomainError.INVALID_AMOUNT),
             occurredAt = input.occurredAt,
             payeeName = cleanPayee(input.payee),
             note = note.ifEmpty { txn.note },
-            noteStatus = if (note.isEmpty()) txn.noteStatus else NoteStatus.NOTED,
+            category = category,
             edited = true,
             updatedAt = clock.now(),
         )
+        val changed = if (note.isEmpty()) edited else edited.copy(noteStatus = edited.detailsStatus)
         txns.update(changed)
         dispatcher.dispatch(changed, ChangeReason.EDITED)
     }

@@ -2,6 +2,7 @@ package com.girish.hisaab.domain.util
 
 import com.girish.hisaab.domain.fakes.IST
 import com.girish.hisaab.domain.fakes.ist
+import com.girish.hisaab.domain.model.InsightsRange
 import com.girish.hisaab.domain.model.PeriodType
 import com.google.common.truth.Truth.assertThat
 import org.junit.Test
@@ -42,5 +43,37 @@ class PeriodUtilsTest {
         val day = LocalDate.of(2026, 12, 12)
         assertThat(endOfMonth(day)).isEqualTo(LocalDate.of(2026, 12, 31))
         assertThat(daysLeftInMonth(day)).isEqualTo(19)
+    }
+
+    @Test
+    fun spanOf_calendar_coversTheWholeWeekOrMonth() {
+        val week = spanOf(InsightsRange.Calendar(PeriodType.WEEK, LocalDate.of(2026, 12, 9)), IST)
+        val february = spanOf(InsightsRange.Calendar(PeriodType.MONTH, LocalDate.of(2028, 2, 10)), IST)
+
+        assertThat(week.firstDay).isEqualTo(LocalDate.of(2026, 12, 7))
+        assertThat(week.lastDay).isEqualTo(LocalDate.of(2026, 12, 13))
+        assertThat(week.end).isEqualTo(ist("2026-12-14T00:00"))
+        assertThat(february.lastDay).isEqualTo(LocalDate.of(2028, 2, 29))
+    }
+
+    @Test
+    fun spanOf_custom_includesBothDays_inEitherOrder() {
+        val span = spanOf(InsightsRange.Custom(LocalDate.of(2026, 12, 12), LocalDate.of(2026, 12, 10)), IST)
+
+        assertThat(span.firstDay).isEqualTo(LocalDate.of(2026, 12, 10))
+        assertThat(span.start).isEqualTo(ist("2026-12-10T00:00"))
+        assertThat(span.end).isEqualTo(ist("2026-12-13T00:00"))
+    }
+
+    @Test
+    fun shift_movesByWholePeriods() {
+        val month = InsightsRange.Calendar(PeriodType.MONTH, LocalDate.of(2026, 3, 31))
+        val custom = InsightsRange.Custom(LocalDate.of(2026, 12, 11), LocalDate.of(2026, 12, 12))
+
+        assertThat(spanOf(month.shift(-1), IST).firstDay).isEqualTo(LocalDate.of(2026, 2, 1))
+        assertThat(
+            custom.shift(-1),
+        ).isEqualTo(InsightsRange.Custom(LocalDate.of(2026, 12, 9), LocalDate.of(2026, 12, 10)))
+        assertThat(custom.shift(1).shift(-1)).isEqualTo(custom)
     }
 }

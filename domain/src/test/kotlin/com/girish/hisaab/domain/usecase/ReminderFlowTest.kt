@@ -3,6 +3,7 @@ package com.girish.hisaab.domain.usecase
 import com.girish.hisaab.domain.builders.aDebit
 import com.girish.hisaab.domain.fakes.TestApp
 import com.girish.hisaab.domain.fakes.ist
+import com.girish.hisaab.domain.model.Category
 import com.girish.hisaab.domain.model.Outcome
 import com.girish.hisaab.domain.model.ReminderInterval
 import com.girish.hisaab.domain.model.SmsOrigin
@@ -31,8 +32,8 @@ class ReminderFlowTest {
         assertThat(app.prompts.reminders.single()).hasSize(2)
         assertThat(app.reminders.scheduledAt).isEqualTo(ist("2026-12-12T16:30"))
 
-        app.saveNote(1, "a")
-        app.saveNote(2, "b")
+        app.saveDetails(1, "a", Category.FOOD)
+        app.saveDetails(2, "b", Category.DRINKS)
         assertThat(app.reminders.scheduledAt).isNull()
         app.sendReminder()
         assertThat(app.prompts.reminders).hasSize(1)

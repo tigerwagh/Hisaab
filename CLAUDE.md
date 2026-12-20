@@ -2,7 +2,7 @@
 
 A personal Android expense tracker for one user (Girish, also the only developer). It reads HDFC Bank SMS (GPay UPI, debit card, credit card), turns each one into a transaction, asks "What was this for?" in a notification with an inline reply, and warns at 80% and 100% of daily, weekly and monthly limits. Fully offline, sideloaded, Android 8.0+ (minSdk 26), any phone brand. Package `com.girish.hisaab`.
 
-**Current state:** Phase 1 is built (version 0.1.0) in `:domain`, `:data` and `:app`, with shared Gradle setup in `build-logic/`. Still open: checking the parser against real HDFC SMS, and the 7-day trial on a real phone (SPEC §10). Update this line as that changes.
+**Current state:** Phase 1 is built, plus categories and the Insights tab (version 0.2.0, schema 2; SPEC §4.11–4.12) in `:domain`, `:data` and `:app`, with shared Gradle setup in `build-logic/`. Still open: checking the parser against real HDFC SMS, and the 7-day trial on a real phone (SPEC §10). Update this line as that changes.
 
 ## Docs: read the relevant one before changing anything
 
@@ -59,4 +59,4 @@ If it fails with `jlink executable … does not exist`, Gradle is reusing a daem
 - Use `fallbackToDestructiveMigration`, or change the schema without a migration and a test.
 - Hard-code user-visible text, colours, sizes or magic numbers. No `!!`, `GlobalScope`, or files named `Utils.kt` / `Helpers.kt`.
 - Use a foreground service or polling, or override Do Not Disturb.
-- Build things SPEC §1.2 leaves out of Phase 1 (categories, learning, cloud AI, other banks, widgets).
+- Build things SPEC §1.2 leaves out (automatic grouping, learning, cloud AI, other banks, widgets). The fixed category list is in scope (FR-K1); change it only with the SPEC.

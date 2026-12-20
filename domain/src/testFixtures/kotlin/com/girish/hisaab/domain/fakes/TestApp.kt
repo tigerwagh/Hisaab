@@ -17,12 +17,13 @@ import com.girish.hisaab.domain.usecase.ImportHistoryUseCase
 import com.girish.hisaab.domain.usecase.IngestResult
 import com.girish.hisaab.domain.usecase.IngestSmsUseCase
 import com.girish.hisaab.domain.usecase.LinkOffsetUseCase
+import com.girish.hisaab.domain.usecase.ObserveInsightsUseCase
 import com.girish.hisaab.domain.usecase.ObservePaceUseCase
 import com.girish.hisaab.domain.usecase.ReconcileInboxUseCase
 import com.girish.hisaab.domain.usecase.RefreshRemindersUseCase
 import com.girish.hisaab.domain.usecase.ReprocessSmsUseCase
+import com.girish.hisaab.domain.usecase.SaveDetailsUseCase
 import com.girish.hisaab.domain.usecase.SaveLimitsUseCase
-import com.girish.hisaab.domain.usecase.SaveNoteUseCase
 import com.girish.hisaab.domain.usecase.SendReminderUseCase
 import java.time.Instant
 
@@ -52,7 +53,8 @@ class TestApp(parsers: ParserRegistry = ParserRegistry()) {
     val reprocess = ReprocessSmsUseCase(rawSms, txns, runner, parsers, linker, dispatcher, clock)
     val reconcile = ReconcileInboxUseCase(inbox, settings, ingest, clock)
     val importHistory = ImportHistoryUseCase(inbox, settings, ingest, limitAlerts, clock)
-    val saveNote = SaveNoteUseCase(txns, prompts, refreshReminders, clock)
+    val saveDetails = SaveDetailsUseCase(txns, prompts, refreshReminders, clock)
+    val insights = ObserveInsightsUseCase(txns, clock)
     val sendReminder = SendReminderUseCase(reconcile, txns, settings, prompts, refreshReminders, clock)
     val link = LinkOffsetUseCase(txns, linker, runner, dispatcher)
     val changeType = ChangeTypeUseCase(txns, linker, runner, dispatcher, clock)

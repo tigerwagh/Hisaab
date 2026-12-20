@@ -10,6 +10,7 @@ import com.girish.hisaab.domain.fakes.FakeClock
 import com.girish.hisaab.domain.fakes.ist
 import com.girish.hisaab.domain.model.AlertKind
 import com.girish.hisaab.domain.model.AlertRecord
+import com.girish.hisaab.domain.model.Category
 import com.girish.hisaab.domain.model.DebitType
 import com.girish.hisaab.domain.model.Direction
 import com.girish.hisaab.domain.model.LimitMode
@@ -21,6 +22,7 @@ import com.girish.hisaab.domain.model.PeriodType
 import com.girish.hisaab.domain.model.RawSms
 import com.girish.hisaab.domain.model.SmsOrigin
 import com.girish.hisaab.domain.model.TxnStatus
+import com.girish.hisaab.domain.model.total
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -83,6 +85,22 @@ class RoomRepositoriesTest {
         txns.insert(aCredit(900.rupees, offsets = dinner.id))
         assertThat(spend.countableSpend(dayStart, dayEnd)).isEqualTo(150.rupees)
         assertThat(spend.countableSpend(Instant.EPOCH, dayStart)).isEqualTo(Money.ZERO)
+    }
+
+    @Test
+    fun expenses_areTheRowsBehindCountableSpend_withTheirCategory() = runTest {
+        val dinner = txns.insert(aDebit(2000.rupees, ist("2026-12-12T20:00"), note = "d", category = Category.FOOD))
+        txns.insert(aDebit(100.rupees, ist("2026-12-12T09:00"), status = TxnStatus.PENDING))
+        txns.insert(aDebit(999.rupees, status = TxnStatus.FAILED))
+        txns.insert(aDebit(999.rupees, type = DebitType.SELF_TRANSFER))
+        txns.insert(aDebit(999.rupees, dayEnd))
+        txns.insert(aCredit(500.rupees, offsets = dinner.id))
+
+        val expenses = spend.observeExpenses(dayStart, dayEnd).first()
+
+        assertThat(expenses.map { it.txn.amount }).containsExactly(2000.rupees, 100.rupees).inOrder()
+        assertThat(expenses.first().txn.category).isEqualTo(Category.FOOD)
+        assertThat(expenses.map { it.countable }.total()).isEqualTo(spend.countableSpend(dayStart, dayEnd))
     }
 
     @Test

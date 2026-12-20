@@ -11,7 +11,7 @@ import com.girish.hisaab.domain.handler.ChangeReason
 import com.girish.hisaab.domain.handler.PromptController
 import com.girish.hisaab.domain.model.Outcome
 import com.girish.hisaab.domain.repository.TxnRepository
-import com.girish.hisaab.domain.usecase.SaveNoteUseCase
+import com.girish.hisaab.domain.usecase.SaveDetailsUseCase
 import com.girish.hisaab.ingest.runAsync
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
@@ -21,7 +21,7 @@ import javax.inject.Inject
 /** Handles the reply box and the Later button, without opening the app. */
 @AndroidEntryPoint
 class NoteReplyReceiver : BroadcastReceiver() {
-    @Inject lateinit var saveNote: SaveNoteUseCase
+    @Inject lateinit var saveDetails: SaveDetailsUseCase
 
     @Inject lateinit var txns: TxnRepository
 
@@ -48,13 +48,17 @@ class NoteReplyReceiver : BroadcastReceiver() {
         }
     }
 
+    /**
+     * Credits and other note-only prompts reply here. A reply box on an expense can only come from a notification
+     * posted before categories existed: its note is kept and the prompt comes back asking for the category.
+     */
     private suspend fun save(txnId: Long, note: String) {
-        val result = saveNote(txnId, note, dismissPrompt = false)
+        val result = saveDetails(txnId, note, allowPartial = true, dismissPrompt = false)
         val txn = txns.get(txnId)
         when {
             txn == null -> prompts.dismiss(txnId)
 
-            result is Outcome.Ok -> {
+            result is Outcome.Ok && !txn.needsNote -> {
                 poster.post(NotificationIds.forTxn(txnId), factory.saved(txn))
                 delay(SAVED_VISIBLE_MS)
                 prompts.dismiss(txnId)

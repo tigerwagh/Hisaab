@@ -6,6 +6,7 @@ import com.girish.hisaab.domain.builders.rupees
 import com.girish.hisaab.domain.fakes.TestApp
 import com.girish.hisaab.domain.fakes.ist
 import com.girish.hisaab.domain.model.AlertLevel
+import com.girish.hisaab.domain.model.Category
 import com.girish.hisaab.domain.model.CreditType
 import com.girish.hisaab.domain.model.DebitType
 import com.girish.hisaab.domain.model.Direction
@@ -162,7 +163,7 @@ class LimitFlowTest {
     @Test
     fun flowF11_manualEntryCountsAndAlerts() = runTest {
         setLimit(PeriodType.DAY, 100)
-        val cash = ManualTxn(Direction.DEBIT, 120.rupees, app.clock.now(), "", "auto")
+        val cash = ManualTxn(Direction.DEBIT, 120.rupees, app.clock.now(), "", "auto", Category.TRAVEL)
 
         assertThat(app.addManual(cash)).isInstanceOf(Outcome.Ok::class.java)
         assertThat(app.alerts.limitAlerts.single().period.type).isEqualTo(PeriodType.DAY)
@@ -174,7 +175,7 @@ class LimitFlowTest {
     @Test
     fun editAndDelete_recalculate_onlyManualCanBeDeleted() = runTest {
         pay(500)
-        val fixed = ManualTxn(Direction.DEBIT, 50.rupees, app.clock.now(), "Shop", "")
+        val fixed = ManualTxn(Direction.DEBIT, 50.rupees, app.clock.now(), "Shop", "", Category.SHOPPING)
         app.edit(1, fixed)
         assertThat(weekSpend()).isEqualTo(50.rupees)
         assertThat(app.lastTxn.needsNote).isTrue()

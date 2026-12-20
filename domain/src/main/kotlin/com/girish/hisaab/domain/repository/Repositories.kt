@@ -50,6 +50,9 @@ interface SpendRepository {
 
     /** Every countable debit in the range with what it adds to spend, for per-day totals. */
     fun observeCountableDebits(start: Instant, end: Instant): Flow<List<DatedAmount>>
+
+    /** Every counted debit in the range with its links, newest first: what Insights splits by category. */
+    fun observeExpenses(start: Instant, end: Instant): Flow<List<TxnWithLinks>>
 }
 
 data class DatedAmount(val at: Instant, val amount: Money)

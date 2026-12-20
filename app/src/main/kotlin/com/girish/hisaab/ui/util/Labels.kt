@@ -3,6 +3,7 @@ package com.girish.hisaab.ui.util
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.girish.hisaab.R
+import com.girish.hisaab.domain.model.Category
 import com.girish.hisaab.domain.model.Channel
 import com.girish.hisaab.domain.model.CreditType
 import com.girish.hisaab.domain.model.DebitType
@@ -54,6 +55,21 @@ val CreditType.label: Int
         CreditType.SELF_TRANSFER -> R.string.credit_type_self_transfer
     }
 
+/** Null means a payment noted before categories existed. */
+@get:StringRes
+val Category?.label: Int
+    get() = when (this) {
+        Category.FOOD -> R.string.category_food
+        Category.DRINKS -> R.string.category_drinks
+        Category.TRAVEL -> R.string.category_travel
+        Category.GROCERIES -> R.string.category_groceries
+        Category.SHOPPING -> R.string.category_shopping
+        Category.RENT -> R.string.category_rent
+        Category.ENTERTAINMENT -> R.string.category_entertainment
+        Category.OTHERS -> R.string.category_others
+        null -> R.string.category_none
+    }
+
 @get:StringRes
 val PeriodType.label: Int
     get() = when (this) {
@@ -75,6 +91,7 @@ val LimitMode.label: Int
 val DomainError.message: Int
     get() = when (this) {
         DomainError.EMPTY_NOTE -> R.string.error_empty_note
+        DomainError.MISSING_CATEGORY -> R.string.error_missing_category
         DomainError.INVALID_AMOUNT -> R.string.error_invalid_amount
         DomainError.NOT_FOUND -> R.string.error_not_found
         DomainError.NOT_ALLOWED -> R.string.error_not_allowed

@@ -2,6 +2,7 @@ package com.girish.hisaab.domain.usecase
 
 import com.girish.hisaab.domain.builders.rupees
 import com.girish.hisaab.domain.fakes.TestApp
+import com.girish.hisaab.domain.model.Category
 import com.girish.hisaab.domain.model.Channel
 import com.girish.hisaab.domain.model.Direction
 import com.girish.hisaab.domain.model.MessageType
@@ -46,7 +47,7 @@ class ReprocessSmsUseCaseTest {
     fun betterParser_fixesFields_andKeepsTheNote() = runTest {
         ChangingParser.result = parsed(10)
         app.receive("paid Rs.10")
-        app.saveNote(1, "chai")
+        app.saveDetails(1, "chai", Category.DRINKS)
         ChangingParser.result = parsed(100, rrn = "000000000001")
 
         app.reprocess()
@@ -69,7 +70,7 @@ class ReprocessSmsUseCaseTest {
     fun handCorrectedAmount_isNotOverwritten() = runTest {
         ChangingParser.result = parsed(10)
         app.receive("paid Rs.10")
-        app.edit(1, ManualTxn(Direction.DEBIT, 77.rupees, app.clock.now(), "Me", "note"))
+        app.edit(1, ManualTxn(Direction.DEBIT, 77.rupees, app.clock.now(), "Me", "note", Category.OTHERS))
         ChangingParser.result = parsed(100)
         app.reprocess()
         assertThat(app.lastTxn.amount).isEqualTo(77.rupees)

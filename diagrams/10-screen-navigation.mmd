@@ -12,10 +12,11 @@ flowchart TB
         HOME["Home"]
         DEBITS["Debits"]
         CREDITS["Credits"]
+        INSIGHTS["Insights<br/>donut and bars by category"]
         LIMITS["Limits"]
     end
 
-    NEEDS["Needs note list"]
+    NEEDS["Needs details list"]
     NOTE["Note sheet"]
     DETAIL["Transaction detail"]
     MANUAL["Manual entry"]
@@ -35,6 +36,8 @@ flowchart TB
     DEBITS -- "row" --> DETAIL
     DEBITS -- "plus" --> MANUAL
     CREDITS -- "row" --> DETAIL
+    INSIGHTS -- "payment" --> DETAIL
+    DETAIL -- "note or category" --> NOTE
     NEEDS --> NOTE
     DETAIL -- "credits only" --> LINK
     SETTINGS --> PHONE
@@ -42,6 +45,7 @@ flowchart TB
     NOTIF -- "limit or pace alert" --> HOME
     NOTIF -- "reminder summary" --> NEEDS
     NOTIF -- "Money back" --> LINK
+    NOTIF -- "Add details, expenses" --> NOTE
 
     classDef start fill:#E5E7EB,stroke:#6B7280,color:#111111
     classDef tab fill:#E0E7FF,stroke:#4F46E5,color:#111111
@@ -50,6 +54,6 @@ flowchart TB
     classDef group fill:none,stroke:#9CA3AF
     class TABS group
     class LAUNCH,LOCK,SETUP start
-    class HOME,DEBITS,CREDITS,LIMITS tab
+    class HOME,DEBITS,CREDITS,INSIGHTS,LIMITS tab
     class NEEDS,NOTE,DETAIL,MANUAL,LINK,SETTINGS,PHONE sheet
     class NOTIF notif

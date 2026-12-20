@@ -1,5 +1,5 @@
 ---
-title: Debit - from GPay payment to saved note
+title: Debit - from GPay payment to saved note and category
 ---
 %% Source: docs/ARCHITECTURE.md section 6, docs/SPEC.md flows F2 and F6
 sequenceDiagram
@@ -45,8 +45,9 @@ sequenceDiagram
     SR->>SR: pendingResult.finish()
     N-->>Me: 250 paid to SWIGGY. What was this for?
 
-    Me->>N: inline reply "biryani"
-    N->>RR: RemoteInput result
-    RR->>DB: SaveNoteUseCase, txn becomes NOTED
-    RR->>N: show Saved for 2 s, then remove
-    RR->>RR: nothing left to note? cancel the reminder job
+    Me->>N: tap Add details (an expense needs a category, ADR-003b)
+    N-->>Me: note sheet opens: note, quick notes, category chips
+    Me->>DB: "biryani" + Food, Save (SaveDetailsUseCase), txn becomes NOTED
+    DB->>N: cancel the prompt
+    Note over Me,N: credits and non-expense debits keep the inline reply (NoteReplyReceiver)
+    DB->>DB: nothing left to note? cancel the reminder job

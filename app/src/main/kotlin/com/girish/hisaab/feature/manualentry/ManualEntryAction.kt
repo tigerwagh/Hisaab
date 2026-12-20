@@ -1,5 +1,6 @@
 package com.girish.hisaab.feature.manualentry
 
+import com.girish.hisaab.domain.model.Category
 import com.girish.hisaab.domain.model.Direction
 import com.girish.hisaab.ui.util.UiText
 import java.time.LocalDate
@@ -13,6 +14,8 @@ sealed interface ManualEntryAction {
     data class ChangePayee(val text: String) : ManualEntryAction
 
     data class ChangeNote(val text: String) : ManualEntryAction
+
+    data class PickCategory(val category: Category) : ManualEntryAction
 
     data class ChangeDate(val date: LocalDate) : ManualEntryAction
 

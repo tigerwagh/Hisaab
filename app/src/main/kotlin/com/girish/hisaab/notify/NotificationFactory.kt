@@ -65,7 +65,10 @@ class NotificationFactory @Inject constructor(
     private fun channel(id: String, @StringRes name: Int, @StringRes about: Int, importance: Int) =
         NotificationChannel(id, context.getString(name), importance).apply { description = context.getString(about) }
 
-    /** "₹250 paid to SWIGGY · What was this for?" with a reply box (SPEC FR-N2, FR-N3). */
+    /**
+     * "₹250 paid to SWIGGY · What was this for?" (SPEC FR-N2, FR-N3). An expense needs a category too, which a
+     * reply box can't ask for, so its button opens the note sheet instead (SPEC FR-K3). Others keep the reply box.
+     */
     fun prompt(txn: Txn, extra: PromptContext): Notification {
         val lines = listOfNotNull(
             extra.linkedDebit?.let(text::linkedTo),
@@ -82,13 +85,19 @@ class NotificationFactory @Inject constructor(
             .setWhen(txn.occurredAt.toEpochMilli())
             .setShowWhen(true)
             .setSilent(extra.silent)
-            .addAction(actions.reply(txn.id, extra.quickNotes))
+            .addAction(if (txn.needsCategory) details(txn) else actions.reply(txn.id, extra.quickNotes))
         if (txn.isCredit) {
             val label = if (txn.offsetsTxnId == null) R.string.notify_money_back else R.string.notify_change_link
             builder.addAction(0, context.getString(label), open(LaunchTarget.Link(txn.id)))
         }
         return builder.addAction(actions.later(txn.id)).build()
     }
+
+    private fun details(txn: Txn) = NotificationCompat.Action(
+        R.drawable.ic_edit_note,
+        context.getString(R.string.add_details),
+        open(LaunchTarget.Note(txn.id)),
+    )
 
     /** One line above several prompts, for bursts and reminders (SPEC FR-N9, FR-R3). */
     fun summary(

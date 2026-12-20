@@ -41,6 +41,8 @@ data class TxnEntity(
     @ColumnInfo(name = "instrument_last4") val instrumentLast4: String?,
     val rrn: String?,
     val note: String?,
+    /** Added in schema 2 (SPEC FR-K1). Null for credits and for payments noted before that. */
+    val category: String?,
     @ColumnInfo(name = "note_status") val noteStatus: String,
     @ColumnInfo(name = "offsets_txn_id") val offsetsTxnId: Long?,
     val source: String,

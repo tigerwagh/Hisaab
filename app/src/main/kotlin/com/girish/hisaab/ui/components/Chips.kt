@@ -1,9 +1,14 @@
 package com.girish.hisaab.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -11,6 +16,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.girish.hisaab.R
+import com.girish.hisaab.domain.model.Category
 import com.girish.hisaab.domain.model.LimitMode
 import com.girish.hisaab.ui.theme.HisaabTheme
 import com.girish.hisaab.ui.util.label
@@ -59,3 +67,44 @@ fun <T> ChoiceChips(
         }
     }
 }
+
+/** The categories, each with its chart colour (SPEC FR-K3). One tap picks one; all fit without scrolling. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun CategoryChips(
+    selected: Category?,
+    onSelect: (Category) -> Unit,
+    modifier: Modifier = Modifier,
+    error: String? = null,
+) {
+    Column(modifier) {
+        Text(
+            stringResource(R.string.category_question),
+            color = HisaabTheme.colors.textSecondary,
+            style = HisaabTheme.type.label,
+        )
+        FlowRow(
+            Modifier.padding(top = HisaabTheme.spacing.xs),
+            horizontalArrangement = Arrangement.spacedBy(HisaabTheme.spacing.sm),
+        ) {
+            Category.entries.forEach { category ->
+                FilterChip(
+                    selected = category == selected,
+                    onClick = { onSelect(category) },
+                    label = { Text(stringResource(category.label), style = HisaabTheme.type.label) },
+                    leadingIcon = { CategoryDot(category) },
+                    shape = HisaabTheme.shapes.chip,
+                )
+            }
+        }
+        if (error != null) Text(error, color = HisaabTheme.colors.danger, style = HisaabTheme.type.caption)
+    }
+}
+
+/** The colour that stands for a category in every chart and list. */
+@Composable
+fun CategoryDot(category: Category?, modifier: Modifier = Modifier) {
+    Box(modifier.size(DOT_SIZE).background(HisaabTheme.colors.of(category), CircleShape))
+}
+
+private val DOT_SIZE = 10.dp

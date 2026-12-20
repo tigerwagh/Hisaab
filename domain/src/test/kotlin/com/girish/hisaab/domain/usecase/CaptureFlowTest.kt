@@ -3,6 +3,7 @@ package com.girish.hisaab.domain.usecase
 import com.girish.hisaab.domain.builders.rupees
 import com.girish.hisaab.domain.fakes.TestApp
 import com.girish.hisaab.domain.fakes.ist
+import com.girish.hisaab.domain.model.Category
 import com.girish.hisaab.domain.model.CreditType
 import com.girish.hisaab.domain.model.DomainError
 import com.girish.hisaab.domain.model.IncomingSms
@@ -30,19 +31,20 @@ class CaptureFlowTest {
         assertThat(app.prompts.prompted.single().payeeName).isEqualTo("SWIGGY")
         assertThat(app.reminders.scheduledAt).isEqualTo(ist("2026-12-12T15:30"))
 
-        app.saveNote(app.lastTxn.id, " biryani ")
+        app.saveDetails(app.lastTxn.id, " biryani ", Category.FOOD)
 
         assertThat(app.lastTxn.note).isEqualTo("biryani")
+        assertThat(app.lastTxn.category).isEqualTo(Category.FOOD)
         assertThat(app.lastTxn.noteStatus).isEqualTo(NoteStatus.NOTED)
         assertThat(app.prompts.dismissed).containsExactly(app.lastTxn.id)
         assertThat(app.reminders.scheduledAt).isNull()
     }
 
     @Test
-    fun saveNote_emptyOrUnknown_isRefused() = runTest {
+    fun saveDetails_emptyOrUnknown_isRefused() = runTest {
         app.receive(sent(250))
-        assertThat(app.saveNote(1, "  ")).isEqualTo(Outcome.Err(DomainError.EMPTY_NOTE))
-        assertThat(app.saveNote(99, "x")).isEqualTo(Outcome.Err(DomainError.NOT_FOUND))
+        assertThat(app.saveDetails(1, "  ", Category.FOOD)).isEqualTo(Outcome.Err(DomainError.EMPTY_NOTE))
+        assertThat(app.saveDetails(99, "x", Category.FOOD)).isEqualTo(Outcome.Err(DomainError.NOT_FOUND))
         assertThat(app.lastTxn.needsNote).isTrue()
     }
 
@@ -112,7 +114,15 @@ class CaptureFlowTest {
     fun unreadableSms_canBeEnteredByHand_andKeepsTheNoteWhenReprocessed() = runTest {
         assertThat(app.receive("Money paid! Your account moved, balance Rs.500.00")).isEqualTo(IngestResult.UNREADABLE)
         val raw = app.prompts.unreadable.single()
-        val byHand = ManualTxn(com.girish.hisaab.domain.model.Direction.DEBIT, 90.rupees, raw.smscAt, "Shop", "milk")
+        val byHand =
+            ManualTxn(
+                com.girish.hisaab.domain.model.Direction.DEBIT,
+                90.rupees,
+                raw.smscAt,
+                "Shop",
+                "milk",
+                Category.GROCERIES,
+            )
 
         app.addManual(byHand, raw.id)
         app.reprocess()

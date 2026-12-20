@@ -75,6 +75,12 @@ class FakeTxnRepository :
             .map { DatedAmount(it.occurredAt, it.withLinks(all).countable) }
     }
 
+    override fun observeExpenses(start: Instant, end: Instant): Flow<List<TxnWithLinks>> = rows.map { all ->
+        all.filter { it.isCountable && it.occurredAt >= start && it.occurredAt < end }
+            .sortedByDescending { it.occurredAt }
+            .map { it.withLinks(all) }
+    }
+
     private fun Txn.matches(query: String) =
         listOfNotNull(note, payeeName, payeeVpa).any { it.contains(query, ignoreCase = true) } || query.isEmpty()
 

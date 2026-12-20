@@ -6,6 +6,8 @@ plugins {
 
 android {
     namespace = "com.girish.hisaab.data"
+    // MigrationTest reads the exported schemas from the test assets.
+    sourceSets.getByName("test").assets.directories.add("$projectDir/schemas")
 }
 
 ksp {
@@ -28,4 +30,5 @@ dependencies {
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.junit)
     testImplementation(libs.androidx.test.core)
+    testImplementation(libs.androidx.room.testing)
 }
